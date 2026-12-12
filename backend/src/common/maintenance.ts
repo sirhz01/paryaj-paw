@@ -7,7 +7,7 @@ import { HEALTH_PATH } from './https';
  * site des joueurs affichent un écran « service arrêté » et reprennent seuls à l'heure dite.
  * Production seulement. La variable d'environnement MAINTENANCE_UNTIL (date ISO, ou « off ») la remplace.
  */
-export const SCHEDULED_MAINTENANCE_UNTIL = '2026-12-12T19:00:00Z'; // 14 h 00, heure d'Haïti
+export const SCHEDULED_MAINTENANCE_UNTIL: string = ''; // vide : aucun arrêt prévu (ex. '2026-12-12T19:00:00Z')
 
 /** Fin de l'arrêt en millisecondes, 0 si aucun arrêt n'est prévu. */
 export function maintenanceUntil(env: string, raw: string | undefined = process.env.MAINTENANCE_UNTIL): number {

@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { maintenance, maintenanceUntil, SCHEDULED_MAINTENANCE_UNTIL } from './maintenance';
+import { maintenance, maintenanceUntil } from './maintenance';
 
 const UNTIL = Date.parse('2026-12-12T19:00:00Z');
 
@@ -28,8 +28,12 @@ describe('maintenance', () => {
     expect(run('/caisse.html', UNTIL - 1000).next).toHaveBeenCalled();
   });
 
+  it('aucun arrêt prévu par défaut', () => {
+    expect(maintenanceUntil('production', undefined)).toBe(0);
+  });
+
   it("n'arrête que la production, sauf variable MAINTENANCE_UNTIL", () => {
-    expect(maintenanceUntil('production', undefined)).toBe(Date.parse(SCHEDULED_MAINTENANCE_UNTIL));
+    expect(maintenanceUntil('production', '2027-01-01T00:00:00Z')).toBe(Date.parse('2027-01-01T00:00:00Z'));
     expect(maintenanceUntil('development', undefined)).toBe(0);
     expect(maintenanceUntil('production', 'off')).toBe(0);
     expect(maintenanceUntil('development', '2027-01-01T00:00:00Z')).toBe(Date.parse('2027-01-01T00:00:00Z'));
