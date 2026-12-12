@@ -16,6 +16,12 @@ export const TIMINGS: Timings = {
   luckyx: { bet: 20, draw: 24, result: 8 },
 };
 
+/**
+ * Durée minimale du tirage (s). Roulette : 6 s, pour une roue qui tourne 4 à 5 s avant que la bille tombe (l'écran TV la
+ * fait tomber 4 s avant la fin du tirage). Les autres jeux : le temps de sortir toutes les boules.
+ */
+export const MIN_DRAW: Record<ShopGame, number> = { roulette: 6, keno: 30, luckysix: 32, luckyx: 24 };
+
 /** Avant la fermeture des mises, la caisse bascule sur le tour suivant. */
 export const CLOSE_MARGIN_SECONDS = 2;
 
@@ -462,7 +468,7 @@ export function validateTimings(t: unknown): string[] {
       if (!Number.isInteger(v) || (v as number) < min || (v as number) > max) errors.push(`${game} : ${label} entre ${min} et ${max} secondes`);
     };
     check('bet', 10, 1800, 'mises');
-    check('draw', TIMINGS[game].draw, 120, 'tirage');
+    check('draw', MIN_DRAW[game], 120, 'tirage');
     check('result', 5, 120, 'résultat');
   }
   return errors;

@@ -142,7 +142,7 @@ PP.ready.then(function () {
   $('termAdd').addEventListener('click', () => { terminals.push('CAISSE #' + (terminals.length + 1)); renderTerminals(); });
 
   /* ---------- Temps de chaque jeu ---------- */
-  const MIN_DRAW = { roulette: 11, keno: 30, luckysix: 32, luckyx: 24 };
+  const MIN_DRAW = { roulette: 6, keno: 30, luckysix: 32, luckyx: 24 };   // roulette : la roue tourne 4 à 5 s avant la chute de la bille
   const tmText = (t) => Object.keys(GAMES).map((g) => GAMES[g] + ' ' + t[g].bet + '/' + t[g].draw + '/' + t[g].result).join(' · ');
   function renderTimings(t) {
     $('timings').innerHTML = '<div class="tmrow tmhead"><span></span><span>Durée du tour (minutes)</span><span>Mises</span><span>Tirage (min.)</span><span>Résultat</span></div>'
