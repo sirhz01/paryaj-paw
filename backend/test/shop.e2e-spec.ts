@@ -148,14 +148,17 @@ describe('Boutique (e2e)', () => {
       expect(await roundRows(r2)).toBe(0);
     });
 
-    it('la roulette tourne toujours, même sans caissier connecté', async () => {
+    it('la roulette et le Lucky Six tournent toujours, même sans caissier connecté', async () => {
       const roundRows = async () =>
         (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM shop_rounds WHERE game = 'roulette' AND day = $1 AND round_no = 82", [DAY])).rows[0].n;
       at(82, 3);
       const res = await api().get('/api/v1/shop/state').expect(200);
       expect(res.body.paused).toBe(true);                       // aucun caissier : les autres jeux sont en pause…
-      expect(res.body.games.roulette.paused).toBe(false);       // …mais pas la roulette
+      expect(res.body.games.roulette.paused).toBe(false);       // …mais pas la roulette ni le Lucky Six
       expect(res.body.games.roulette.serverSeedHash).toMatch(/^[0-9a-f]{64}$/);
+      expect(res.body.games.luckysix.paused).toBe(false);
+      expect(res.body.games.keno.paused).toBe(true);
+      expect(res.body.games.luckyx.paused).toBe(true);
       await rounds.sealUpcoming();
       expect(await roundRows()).toBe(1);
       at(82, 26);                                               // tirage : le résultat est publié comme d'habitude

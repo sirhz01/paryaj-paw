@@ -84,7 +84,7 @@
     PP.TOP_LINE = cfg.topLineEnabled !== false;
   }
 
-  /* Écrans TV : sans caissier connecté, le serveur ne crée aucun tour (sauf la roulette, qui tourne toujours).
+  /* Écrans TV : sans caissier connecté, le serveur ne crée aucun tour (sauf roulette et Lucky Six, qui tournent toujours).
      Un bandeau l'explique sur les écrans en pause ; l'interrogation du serveur relance aussi les tours dès qu'un
      caissier se connecte. */
   function watchPause() {

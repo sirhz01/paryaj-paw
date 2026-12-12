@@ -10,8 +10,8 @@ import { ShopSettings, ShopSettingsService } from './settings.service';
 
 export const DAY_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Jeux qui tournent même sans caissier connecté : la roulette ne s'arrête jamais sur l'écran TV. */
-export const ALWAYS_ON_GAMES: ReadonlySet<ShopGame> = new Set<ShopGame>(['roulette']);
+/** Jeux qui tournent même sans caissier connecté : la roulette et le Lucky Six ne s'arrêtent jamais sur l'écran TV. */
+export const ALWAYS_ON_GAMES: ReadonlySet<ShopGame> = new Set<ShopGame>(['roulette', 'luckysix']);
 
 interface RoundRow {
   game: ShopGame;
@@ -107,7 +107,7 @@ export class RoundsService {
 
   /**
    * État de chaque jeu à l'instant présent, avec le hash du tour en cours. `paused` (global) : aucun caissier connecté ;
-   * `games[jeu].paused` : ce jeu est en pause (jamais pour la roulette, cf. ALWAYS_ON_GAMES).
+   * `games[jeu].paused` : ce jeu est en pause (jamais pour la roulette ni le Lucky Six, cf. ALWAYS_ON_GAMES).
    */
   async states(): Promise<{
     serverTime: number;
@@ -115,7 +115,7 @@ export class RoundsService {
     games: Record<string, RoundState & { paused: boolean; serverSeedHash: string | null }>;
   }> {
     const now = this.now();
-    // Sans caissier connecté, rien n'est créé (sauf la roulette) : le tour existe seulement s'il a déjà été scellé.
+    // Sans caissier connecté, rien n'est créé (sauf roulette et Lucky Six) : le tour existe seulement s'il a déjà été scellé.
     const noCashier = !(await this.presence.anyActive());
     const games: Record<string, RoundState & { paused: boolean; serverSeedHash: string | null }> = {};
     for (const game of SHOP_GAMES) {
@@ -169,7 +169,7 @@ export class RoundsService {
 
   /** Crée les tours en cours et le suivant de chaque jeu : leur hash est publié avant la fermeture des mises. */
   async sealUpcoming(): Promise<void> {
-    // Aucun caissier connecté : seule la roulette continue ; les autres jeux reprennent à la prochaine connexion.
+    // Aucun caissier connecté : roulette et Lucky Six continuent ; Keno et Lucky X reprennent à la prochaine connexion.
     const noCashier = !(await this.presence.anyActive());
     const now = this.now();
     for (const game of SHOP_GAMES) {
