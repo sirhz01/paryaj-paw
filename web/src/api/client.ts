@@ -103,8 +103,8 @@ async function request<T>(method: string, path: string, body?: unknown, withAuth
   }
   const data = await parse(res);
   if (!res.ok) {
-    const d = data as { code?: string; details?: unknown; until?: string } | undefined;
-    if (res.status === 503 && d?.code === 'MAINTENANCE') showMaintenance(d.until);
+    const d = data as { code?: string; details?: unknown } | undefined;
+    if (res.status === 503 && d?.code === 'MAINTENANCE') showMaintenance();
     throw new ApiError(d?.code || `HTTP_${res.status}`, res.status, d?.details);
   }
   return data as T;

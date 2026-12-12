@@ -31,7 +31,7 @@
       const text = await res.text();
       let json = {};
       try { json = text ? JSON.parse(text) : {}; } catch (e) { /* réponse non JSON */ }
-      if (res.status === 503 && json.code === 'MAINTENANCE') maintenance(json.until);
+      if (res.status === 503 && json.code === 'MAINTENANCE') maintenance();
       if (!res.ok) throw new ApiError(res.status, json);
       return json;
     } catch (e) {
@@ -44,20 +44,13 @@
   /* Le serveur répond 503 MAINTENANCE : écran bloquant (ni mode démo ni vente possible), clavier coupé,
      puis rechargement de la page dès que le serveur répond de nouveau. */
   let downScreen = null;
-  function maintenance(until) {
+  function maintenance() {
     if (downScreen) return;
-    const end = new Date(until);
-    const hour = isNaN(end) ? '' : end.toLocaleTimeString('fr-FR', { timeZone: 'America/Port-au-Prince', hour: '2-digit', minute: '2-digit' });
     downScreen = document.createElement('div');
     downScreen.id = 'maintenance';
     downScreen.setAttribute('role', 'alert');
     downScreen.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center;background:#0b1020;color:#fff;font:600 1.1rem/1.5 system-ui,sans-serif';
-    const lines = [
-      ['Sèvis la kanpe / Service arrêté', 'font-size:2.2rem;font-weight:800;color:#f5b301'],
-      ['Sistèm nan an antretyen' + (hour ? ', l ap reprann a ' + hour : '') + '.', ''],
-      ['Le système est en maintenance' + (hour ? ', reprise à ' + hour : '') + '.', ''],
-      ['Paj la ap rechaje poukont li. / La page se rechargera d’elle-même.', 'opacity:.7;font-weight:400;font-size:.95rem'],
-    ];
+    const lines = [['Sèvis la kanpe / Service arrêté', 'font-size:2.2rem;font-weight:800;color:#f5b301']];
     for (const [text, css] of lines) {
       const p = document.createElement('p');
       p.textContent = text;
