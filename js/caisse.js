@@ -142,6 +142,7 @@ PP.ready.then(function () {
 
   /* ---------- Plateau ---------- */
   R.buildTable($('rtable'), onRouletteCell);
+  if (PP.TOP_LINE === false) $('modeTop').remove();   // top line désactivé dans l'administration
   const mode = () => document.querySelector('input[name=mode]:checked').value;
   // Changer de mode annule une 1re touche de Cheval / Carré restée en attente.
   document.getElementById('modes').addEventListener('change', clearPending);
@@ -170,6 +171,11 @@ PP.ready.then(function () {
       clearPending();
       if (!combo) return flash(m === 'sp' ? 'Cheval : toucher deux numéros voisins' : 'Carré : toucher deux numéros en diagonale', true);
       return addKey(combo);
+    }
+    // Top line : une touche sur 0, 00, 1, 2 ou 3 joue les cinq cases.
+    if (m === 'basket' && isNum) {
+      if (!R.keyNumbers('basket').includes(key.slice(2))) return flash('Top line : toucher 0, 00, 1, 2 ou 3', true);
+      return addKey('basket');
     }
     // Street : toucher 0 joue 0-1-2, toucher 00 joue 00-2-3 (trios de la table américaine).
     if (m === 'st' && (key === 'n:0' || key === 'n:00')) return addKey('st:' + key.slice(2));
@@ -238,7 +244,7 @@ PP.ready.then(function () {
       : '<div class="empty">Aucune mise. Choisir sur le plateau.</div>';
     syncMulti();
     if (game === 'roulette') document.querySelectorAll('#rtable .rc').forEach((c) => {
-      const keys = slip.filter((l) => l.key === c.dataset.key || (/^(sp|st|co|six):/.test(l.key) && c.dataset.key.startsWith('n:') && R.keyNumbers(l.key).includes(c.dataset.key.slice(2))));
+      const keys = slip.filter((l) => l.key === c.dataset.key || (/^(sp|st|co|six):|^basket$/.test(l.key) && c.dataset.key.startsWith('n:') && R.keyNumbers(l.key).includes(c.dataset.key.slice(2))));
       c.classList.toggle('sel', keys.length > 0);
       const own = slip.find((l) => l.key === c.dataset.key);
       if (own) c.dataset.stake = own.stake; else delete c.dataset.stake;

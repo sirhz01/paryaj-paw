@@ -81,6 +81,7 @@
     PP.R.ORDER = cfg.wheelOrder;
     PP.CLOSE_MARGIN = cfg.closeMarginSeconds;
     PP.STAFF_TOTP = cfg.staffTotpRequired !== false;
+    PP.TOP_LINE = cfg.topLineEnabled !== false;
   }
 
   /* Écrans TV : sans caissier connecté, le serveur ne crée aucun tour. Un bandeau l'explique ; l'interrogation

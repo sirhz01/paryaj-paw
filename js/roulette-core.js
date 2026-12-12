@@ -31,7 +31,8 @@
     return m >= 1 && m <= 32 && m % 3 !== 0 ? 'co:' + m : null;
   };
 
-  /* Clés de mise : n:17  sp:17-20  st:19 (st:0 = 0-1-2, st:00 = 00-2-3)  co:17  six:31  col:1-3  doz:1-3  red black even odd low high */
+  /* Clés de mise : n:17  sp:17-20  st:19 (st:0 = 0-1-2, st:00 = 00-2-3)  co:17  six:31  col:1-3  doz:1-3  red black even odd low high
+     basket (top line : 0, 00, 1, 2, 3) */
   R.keyNumbers = function (key) {
     const [k, v] = key.split(':'), x = +v;
     const all = range(1, 36);
@@ -49,6 +50,7 @@
       case 'odd': return all.filter((n) => n % 2 === 1);
       case 'low': return range(1, 18);
       case 'high': return range(19, 36);
+      case 'basket': return ['0', '00', '1', '2', '3'];
     }
     return [];
   };
@@ -59,7 +61,7 @@
   R.label = function (key) {
     const [k, v] = key.split(':');
     return ({ n: 'Pari simple', sp: 'Cheval', st: 'Street', co: 'Carré', six: 'Six lignes', col: 'Colonne ' + v, doz: 'Douzaine ' + v,
-      red: 'Rouge', black: 'Noir', even: 'Pair', odd: 'Impair', low: 'Manque 1-18', high: 'Passe 19-36' })[k];
+      red: 'Rouge', black: 'Noir', even: 'Pair', odd: 'Impair', low: 'Manque 1-18', high: 'Passe 19-36', basket: 'Top line' })[k];
   };
 
   R.winKeys = function (n) {

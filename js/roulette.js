@@ -15,13 +15,14 @@ PP.ready.then(function () {
     { grp: 'INSIDE BETTINGS', name: 'STRAIGHT UP', code: 'S1', desc: 'Pick any single number', x: 36, keys: ['n:17'] },
     { grp: 'INSIDE BETTINGS', name: 'STREET', code: 'T1', desc: 'Pick 3 numbers in a vertical line', x: 12, keys: ['st:19'] },
     { grp: 'INSIDE BETTINGS', name: 'SIX LINE', code: 'SL', desc: 'Pick 2 vertical lines', x: 6, keys: ['six:31'] },
-    { grp: 'INSIDE BETTINGS', name: 'BASKET', code: 'B1', desc: 'Pick zero, double zero, 1, 2 and 3', x: 7, keys: ['n:0', 'n:00', 'n:1', 'n:2', 'n:3'] },
+    { grp: 'INSIDE BETTINGS', name: 'BASKET', code: 'B1', desc: 'Pick zero, double zero, 1, 2 and 3', x: 7, odds: 'basket', keys: ['n:0', 'n:00', 'n:1', 'n:2', 'n:3'] },
     { grp: 'OUTSIDE BETTINGS', name: 'COLUMN', code: 'H2', desc: 'Pick all numbers in second horizontal line', x: 3, keys: ['col:2'] },
     { grp: 'OUTSIDE BETTINGS', name: 'DOZEN', code: 'D3', desc: 'Pick the third group of 12 numbers', x: 3, keys: ['doz:3'] },
     { grp: 'OUTSIDE BETTINGS', name: 'RED / BLACK', code: 'RB', desc: 'Pick the colour of the winning number', x: 2, keys: ['red', 'black'] },
     { grp: 'OUTSIDE BETTINGS', name: 'ODD / EVEN', code: 'OE', desc: 'Pick odd or even', x: 2, keys: ['odd', 'even'] },
     { grp: 'OUTSIDE BETTINGS', name: 'LOW / HIGH', code: 'LH', desc: 'Pick 1-18 or 19-36', x: 2, keys: ['low', 'high'] },
-  ];
+  ].filter((f) => f.odds !== 'basket' || PP.TOP_LINE !== false);
+  for (const f of INFOS) f.x = R.odds(f.odds || f.keys[0]) || f.x;   // cotes en vigueur (réglées dans l'administration)
   let infoIdx = -1, cur = '';
   function showInfo(i) {
     if (i === infoIdx) return;
