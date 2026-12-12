@@ -10,6 +10,9 @@ import { ShopSettings, ShopSettingsService } from './settings.service';
 
 export const DAY_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Jeux qui tournent même sans caissier connecté : la roulette ne s'arrête jamais sur l'écran TV. */
+export const ALWAYS_ON_GAMES: ReadonlySet<ShopGame> = new Set<ShopGame>(['roulette']);
+
 interface RoundRow {
   game: ShopGame;
   day: string;
@@ -102,18 +105,26 @@ export class RoundsService {
     };
   }
 
-  /** État de chaque jeu à l'instant présent, avec le hash du tour en cours. */
-  async states(): Promise<{ serverTime: number; paused: boolean; games: Record<string, RoundState & { serverSeedHash: string | null }> }> {
+  /**
+   * État de chaque jeu à l'instant présent, avec le hash du tour en cours. `paused` (global) : aucun caissier connecté ;
+   * `games[jeu].paused` : ce jeu est en pause (jamais pour la roulette, cf. ALWAYS_ON_GAMES).
+   */
+  async states(): Promise<{
+    serverTime: number;
+    paused: boolean;
+    games: Record<string, RoundState & { paused: boolean; serverSeedHash: string | null }>;
+  }> {
     const now = this.now();
-    // Sans caissier connecté, rien n'est créé : le tour existe seulement s'il a déjà été scellé.
-    const paused = !(await this.presence.anyActive());
-    const games: Record<string, RoundState & { serverSeedHash: string | null }> = {};
+    // Sans caissier connecté, rien n'est créé (sauf la roulette) : le tour existe seulement s'il a déjà été scellé.
+    const noCashier = !(await this.presence.anyActive());
+    const games: Record<string, RoundState & { paused: boolean; serverSeedHash: string | null }> = {};
     for (const game of SHOP_GAMES) {
       const s = stateAt(game, now);
+      const paused = noCashier && !ALWAYS_ON_GAMES.has(game);
       const row = paused ? await this.find(game, s.day, s.round) : await this.ensure(game, s.day, s.round);
-      games[game] = { ...s, serverSeedHash: row?.serverSeedHash ?? null };
+      games[game] = { ...s, paused, serverSeedHash: row?.serverSeedHash ?? null };
     }
-    return { serverTime: now, paused, games };
+    return { serverTime: now, paused: noCashier, games };
   }
 
   async get(game: ShopGame, day: string, round: number): Promise<RoundView> {
@@ -158,10 +169,11 @@ export class RoundsService {
 
   /** Crée les tours en cours et le suivant de chaque jeu : leur hash est publié avant la fermeture des mises. */
   async sealUpcoming(): Promise<void> {
-    // Aucun caissier connecté : on ne crée aucun tour, les tirages reprennent à la prochaine connexion.
-    if (!(await this.presence.anyActive())) return;
+    // Aucun caissier connecté : seule la roulette continue ; les autres jeux reprennent à la prochaine connexion.
+    const noCashier = !(await this.presence.anyActive());
     const now = this.now();
     for (const game of SHOP_GAMES) {
+      if (noCashier && !ALWAYS_ON_GAMES.has(game)) continue;
       const s = stateAt(game, now);
       await this.ensure(game, s.day, s.round);
       const next = stateAt(game, s.nextStartMs);

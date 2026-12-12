@@ -3,8 +3,9 @@ import { DATABASE, Database } from '../database/db';
 import { SHOP_CLOCK, ShopClock } from './clock';
 
 /**
- * Présence des caissiers. Tant qu'aucun caissier n'est connecté, aucun nouveau tour n'est créé : pas de tirage la
- * nuit, quand personne n'est à la caisse. Dès qu'un caissier se connecte, les tours reprennent au tour suivant.
+ * Présence des caissiers. Tant qu'aucun caissier n'est connecté, aucun nouveau tour n'est créé (sauf la roulette, qui
+ * tourne toujours : ALWAYS_ON_GAMES) : pas de tirage la nuit, quand personne n'est à la caisse. Dès qu'un caissier se
+ * connecte, les tours reprennent au tour suivant.
  * L'état est en base (le serveur peut tourner sur plusieurs instances ou redémarrer).
  */
 @Injectable()

@@ -110,34 +110,57 @@ describe('Boutique (e2e)', () => {
     });
 
     it('sans caissier connecté, aucun tour n\'est créé ; il reprend à la connexion et s\'arrête à la déconnexion', async () => {
-      const roundRows = async () =>
-        (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM shop_rounds WHERE game = 'roulette' AND day = $1 AND round_no = 80", [DAY])).rows[0].n;
+      // Keno : on se place 3 s après le début d'un tour lointain, jamais créé par les autres tests.
+      const kenoAt = (round: number) => {
+        const w = roundWindow('keno', DAY, round);
+        now = w.startMs + 3000;
+        return round;
+      };
+      const roundRows = async (round: number) =>
+        (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM shop_rounds WHERE game = 'keno' AND day = $1 AND round_no = $2", [DAY, round])).rows[0].n;
       const other = await login('cashier');
 
       // Le signal du caissier date de plus de 3 minutes : plus personne n'est connecté.
-      at(80, 3);
+      const r1 = kenoAt(300);
       let res = await api().get('/api/v1/shop/state').expect(200);
       expect(res.body.paused).toBe(true);
-      expect(res.body.games.roulette.serverSeedHash).toBeNull();
+      expect(res.body.games.keno.paused).toBe(true);
+      expect(res.body.games.keno.serverSeedHash).toBeNull();
       await rounds.sealUpcoming();
-      expect(await roundRows()).toBe(0);
-      expect((await api().get(`/api/v1/shop/rounds/roulette/${DAY}/80`)).status).toBe(404);
+      expect(await roundRows(r1)).toBe(0);
+      expect((await api().get(`/api/v1/shop/rounds/keno/${DAY}/${r1}`)).status).toBe(404);
 
       // Un caissier se connecte (signal de la caisse) : le tour en cours est scellé.
       await api().get('/api/v1/shop/shift/current').set(auth(other)).expect(200);
       res = await api().get('/api/v1/shop/state').expect(200);
       expect(res.body.paused).toBe(false);
-      expect(res.body.games.roulette.serverSeedHash).toMatch(/^[0-9a-f]{64}$/);
-      expect(await roundRows()).toBe(1);
+      expect(res.body.games.keno.paused).toBe(false);
+      expect(res.body.games.keno.serverSeedHash).toMatch(/^[0-9a-f]{64}$/);
+      expect(await roundRows(r1)).toBe(1);
 
       // Il se déconnecte : les tours suivants ne sont plus créés (le tour déjà scellé reste).
       await api().post('/api/v1/shop/logout').set(auth(other)).send({}).expect(200);
-      at(81, 3);
+      const r2 = kenoAt(301);
       res = await api().get('/api/v1/shop/state').expect(200);
       expect(res.body.paused).toBe(true);
-      expect(res.body.games.roulette.serverSeedHash).toBeNull();
+      expect(res.body.games.keno.serverSeedHash).toBeNull();
+      await rounds.sealUpcoming();
+      expect(await roundRows(r2)).toBe(0);
+    });
+
+    it('la roulette tourne toujours, même sans caissier connecté', async () => {
+      const roundRows = async () =>
+        (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM shop_rounds WHERE game = 'roulette' AND day = $1 AND round_no = 82", [DAY])).rows[0].n;
+      at(82, 3);
+      const res = await api().get('/api/v1/shop/state').expect(200);
+      expect(res.body.paused).toBe(true);                       // aucun caissier : les autres jeux sont en pause…
+      expect(res.body.games.roulette.paused).toBe(false);       // …mais pas la roulette
+      expect(res.body.games.roulette.serverSeedHash).toMatch(/^[0-9a-f]{64}$/);
       await rounds.sealUpcoming();
       expect(await roundRows()).toBe(1);
+      at(82, 26);                                               // tirage : le résultat est publié comme d'habitude
+      const drawing = await api().get(`/api/v1/shop/rounds/roulette/${DAY}/82`).expect(200);
+      expect(drawing.body.result).toBeDefined();
     });
 
     it('le résultat apparaît au début du tirage, la graine à la fin', async () => {

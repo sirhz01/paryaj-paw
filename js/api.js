@@ -84,8 +84,9 @@
     PP.TOP_LINE = cfg.topLineEnabled !== false;
   }
 
-  /* Écrans TV : sans caissier connecté, le serveur ne crée aucun tour. Un bandeau l'explique ; l'interrogation
-     du serveur sert aussi à relancer les tours dès qu'un caissier se connecte. */
+  /* Écrans TV : sans caissier connecté, le serveur ne crée aucun tour (sauf la roulette, qui tourne toujours).
+     Un bandeau l'explique sur les écrans en pause ; l'interrogation du serveur relance aussi les tours dès qu'un
+     caissier se connecte. */
   function watchPause() {
     if (!document.getElementById('topbar')) return;   // seulement les écrans de jeu
     const bar = document.createElement('div');
@@ -94,8 +95,12 @@
     bar.textContent = 'Tirages en pause : en attente de la connexion d\u2019un caissier. Ils reprennent au tour suivant.';
     bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:50;padding:.6rem 1rem;text-align:center;font-weight:700;background:#b45f06;color:#fff';
     document.body.appendChild(bar);
+    const game = (location.pathname.match(/(roulette|keno|luckysix|luckyx)\.html$/) || [])[1];
     const poll = async () => {
-      try { bar.hidden = !(await http('GET', '/shop/state')).paused; } catch (e) { /* serveur injoignable : on garde l'état affiché */ }
+      try {
+        const st = await http('GET', '/shop/state'), g = game && st.games && st.games[game];
+        bar.hidden = !(g && typeof g.paused === 'boolean' ? g.paused : st.paused);
+      } catch (e) { /* serveur injoignable : on garde l'état affiché */ }
     };
     poll();
     setInterval(poll, 10000);
