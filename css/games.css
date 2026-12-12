@@ -124,8 +124,11 @@ body:not([data-phase='bet']) .promo { display: none; }
 
 
 /* ===== Lucky Six : habillage d'après l'écran de référence ===== */
-/* Boules : anneau de couleur épais, centre blanc, numéro noir. Cases vides : disques bleu nuit. */
-.ball.lsb { background: #fff; color: #111; border: .5rem solid var(--bc); box-shadow: 0 0 0 .08rem rgba(0, 0, 0, .55), 0 .15rem .35rem rgba(0, 0, 0, .45); font-weight: 700; }
+/* Boules : anneau de couleur foncé, centre blanc, numéro noir et gras, assez grand pour se lire de loin.
+   Tailles en rem : elles suivent l'écran (TV, ordinateur, tablette, téléphone) dans les mêmes proportions. */
+.ball.lsb { background: #fff; color: #000; border: .4rem solid var(--bc); box-shadow: 0 0 0 .08rem rgba(0, 0, 0, .6), 0 .15rem .35rem rgba(0, 0, 0, .45);
+  font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+.slot .ball.lsb, .ls-top > div:first-child .ball.lsb { font-size: 1.4rem; }
 .ls-grid .ball.empty { background: rgba(14, 50, 125, .8); border: .12rem solid rgba(140, 185, 240, .3); box-shadow: inset 0 .15rem .4rem rgba(0, 0, 0, .35); color: transparent; }
 .ls-grid .slot { font-size: 1.35rem; font-weight: 500; letter-spacing: .02em; }
 .ls-grid .slot:nth-child(n + 22) { flex-direction: row-reverse; }
@@ -146,7 +149,7 @@ body:not([data-phase='bet']) .promo { display: none; }
   background: radial-gradient(circle at 36% 30%, rgba(255, 255, 255, .85) 0, rgba(255, 255, 255, 0) 22%), radial-gradient(circle at 50% 50%, var(--bc) 0, var(--bc) 60%, rgba(0, 0, 0, .55) 100%);
   box-shadow: 0 .6rem 1.4rem rgba(0, 0, 0, .55); }
 .bigball::before { content: ''; position: absolute; inset: 21%; border-radius: 50%; background: #fff; box-shadow: inset 0 0 .6rem rgba(0, 0, 0, .25); }
-.bigball span { position: relative; font-size: 5.4rem; font-weight: 500; color: #111; line-height: 1; }
+.bigball span { position: relative; font-size: 5.6rem; font-weight: 800; color: #000; line-height: 1; letter-spacing: -.03em; }
 .bigball.on { display: grid; animation: bigpop .35s ease-out; }
 @keyframes bigpop { 0% { transform: scale(.35); opacity: .2; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
 /* Pre-numbers : glissière chromée à gauche du tambour. */

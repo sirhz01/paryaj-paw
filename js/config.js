@@ -17,7 +17,7 @@ PP.GAMES = {
 };
 
 /* Couleur d'une boule selon n % 8 (Lucky Six) : teintes foncées, bien lisibles sur l'écran TV. */
-PP.COLORS = ['#15181b', '#c62828', '#0f8a3a', '#0284c7', '#a82a8c', '#5a3a1c', '#d4a900', '#e65c00'];
+PP.COLORS = ['#0d0f11', '#b71c1c', '#0b7a33', '#0369a1', '#93207a', '#4a2e14', '#c79a00', '#d84f00'];
 PP.COLOR_NAMES = ['Noir', 'Rouge', 'Vert', 'Bleu', 'Rose', 'Marron', 'Jaune', 'Orange'];
 
 /* Lucky Six : 35 boules tirées sur 48. La boule n°6..35 qui complète les 6 numéros du joueur
