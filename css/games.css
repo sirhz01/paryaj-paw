@@ -23,12 +23,11 @@ body.luckysix .ls-board { display: grid; }
 .ls-top { grid-area: 1 / 1; z-index: 1; align-self: start; justify-self: center; width: 60%; display: grid; grid-template-columns: 1fr 15rem 1fr; align-items: center; height: 15rem; }
 .ls-top .cap { display: none; }
 .ls-top .row { display: flex; gap: .35rem; }
-/* Les 5 pre-numbers : en colonne légèrement courbée, collés au tambour. */
-.ls-top > div:first-child { justify-self: end; margin-right: -.4rem; }
+/* Les 5 pre-numbers : en colonne droite à côté du tambour, sans passer sous son cadre chromé (qui déborde de .55rem).
+   Écarts en rem : ils suivent la taille de l'écran (TV, ordinateur, tablette, téléphone). */
+.ls-top > div:first-child { justify-self: end; margin-right: 1.2rem; }
 .ls-top > div:first-child .row { flex-direction: column; align-items: center; }
 .ls-top > div:first-child .ball { width: 2.7rem; height: 2.7rem; font-size: 1.2rem; }
-.ls-top > div:first-child .ball:nth-child(1), .ls-top > div:first-child .ball:nth-child(5) { transform: translateX(.9rem); }
-.ls-top > div:first-child .ball:nth-child(2), .ls-top > div:first-child .ball:nth-child(4) { transform: translateX(.25rem); }
 .drumbox { position: relative; width: 15rem; height: 15rem; }
 .drumbox canvas { width: 100%; height: 100%; }
 .drumbox .cur { position: absolute; right: -3.1rem; top: 50%; transform: translateY(-50%); }
@@ -171,6 +170,8 @@ body:not([data-phase='bet']) .promo { display: none; }
 .bb-eo u { display: block; height: 100%; width: 0; background: #fff; transition: width .4s; }
 /* Pendant les mises : l'annonce occupe la zone libre à droite des pre-numbers (rien ne chevauche le tambour ni les paliers). */
 body.luckysix .promo .slide { padding: 0 11rem 15rem 28rem; }
+/* « Round 1234 starts in » tient sur une ligne dans cette zone (30 rem) : sinon il passe sur deux lignes et monte sur « Current draw ». */
+body.luckysix .promo .mid { font-size: 2.2rem; white-space: nowrap; }
 body.luckysix[data-phase='bet'] .resbox { display: none; }
 body.luckysix .fs-hint { display: none; }
 
@@ -195,6 +196,8 @@ body.luckysix[data-phase='result'] .ls-grid .slot { grid-column: auto; grid-row:
 body.luckysix[data-phase='result'] .ls-grid .slot .ball { width: 2.4rem; height: 2.4rem; font-size: 1.05rem; }
 body.luckysix[data-phase='result'] .ls-grid .slot .pz { min-width: 2.5rem; font-size: 1.1rem; }
 body.luckysix[data-phase='result'] .botbar { display: none; }
+/* Tirages en pause (aucun caissier) : le bandeau recouvre toute la barre du bas, au lieu d'en laisser dépasser des bouts. */
+body.luckysix #pausebar:not([hidden]) { min-height: 3.7rem; display: flex; align-items: center; justify-content: center; }
 body.luckysix[data-phase='result'] .ls-colbet { display: grid; grid-row: 2; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 3rem; padding: 0 1rem 1rem; }
 .cb-t { font-size: .95rem; color: #dbe9fa; text-align: center; }
 .cb-g { display: grid; gap: .45rem; }

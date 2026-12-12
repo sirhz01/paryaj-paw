@@ -93,7 +93,8 @@
     bar.id = 'pausebar';
     bar.hidden = true;
     bar.textContent = 'Tirages en pause : en attente de la connexion d\u2019un caissier. Ils reprennent au tour suivant.';
-    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:50;padding:.6rem 1rem;text-align:center;font-weight:700;background:#b45f06;color:#fff';
+    // Dans le cadre 16:9 de l'écran (body.tv), taille en rem : le bandeau suit l'écran et son texte n'en déborde jamais.
+    bar.style.cssText = 'position:absolute;left:0;right:0;bottom:0;z-index:50;padding:.45rem 1rem;text-align:center;font-weight:700;font-size:.85rem;line-height:1.3;background:#b45f06;color:#fff';
     document.body.appendChild(bar);
     const game = (location.pathname.match(/(roulette|keno|luckysix|luckyx)\.html$/) || [])[1];
     const poll = async () => {
