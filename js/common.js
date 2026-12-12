@@ -109,7 +109,7 @@
     return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}` + (withSec ? ':' + p(d.getSeconds()) : '');
   };
   PP.ballColor = (n) => PP.COLORS[n % 8];
-  PP.ballText = (n) => (n % 8 === 6 || n % 8 === 3) ? '#10161c' : '#fff';
+  PP.ballText = (n) => (n % 8 === 6 || n % 8 === 7) ? '#10161c' : '#fff';   // texte foncé sur le jaune et l'orange
   /* Lucky X (50 boules) : 5 couleurs selon le reste de n ÷ 5 — 1 rouge, 2 bleu, 3 vert, 4 jaune, 5 mauve. */
   const LX_COLORS = { 1: '#e53935', 2: '#2740d6', 3: '#1fbf55', 4: '#f2d31b', 0: '#8e44ad' };
   PP.lxColor = (n) => LX_COLORS[n % 5];
