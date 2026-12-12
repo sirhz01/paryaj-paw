@@ -1,3 +1,4 @@
+import { showMaintenance } from '../maintenance';
 import type { Profile, RegisterInput, TokenPair, Transaction, Wallet } from './types';
 
 const BASE = '/api/v1';
@@ -102,7 +103,8 @@ async function request<T>(method: string, path: string, body?: unknown, withAuth
   }
   const data = await parse(res);
   if (!res.ok) {
-    const d = data as { code?: string; details?: unknown } | undefined;
+    const d = data as { code?: string; details?: unknown; until?: string } | undefined;
+    if (res.status === 503 && d?.code === 'MAINTENANCE') showMaintenance(d.until);
     throw new ApiError(d?.code || `HTTP_${res.status}`, res.status, d?.details);
   }
   return data as T;

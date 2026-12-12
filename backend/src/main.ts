@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule, configureApp } from './app.module';
+import { maintenance, maintenanceUntil } from './common/maintenance';
 import { loadConfig } from './config';
 import { PgDatabase } from './database/db';
 import { migrate } from './database/migrate';
@@ -30,6 +31,11 @@ async function bootstrap() {
   if (config.env === 'production') await migrateOnBoot(config.databaseUrl);
   const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config));
   configureApp(app, config);
+  const maintenanceEnd = maintenanceUntil(config.env);
+  if (maintenanceEnd > Date.now()) {
+    app.use(maintenance(maintenanceEnd));
+    Logger.warn(`Service arrêté (maintenance) jusqu'au ${new Date(maintenanceEnd).toISOString()}`, 'Bootstrap');
+  }
   if (config.frontDir) serveFront(app, config.frontDir);
   await app.listen(config.port);
   if (config.env !== 'production') {

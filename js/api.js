@@ -31,12 +31,46 @@
       const text = await res.text();
       let json = {};
       try { json = text ? JSON.parse(text) : {}; } catch (e) { /* réponse non JSON */ }
+      if (res.status === 503 && json.code === 'MAINTENANCE') maintenance(json.until);
       if (!res.ok) throw new ApiError(res.status, json);
       return json;
     } catch (e) {
       if (e instanceof ApiError) throw e;
       throw new ApiError(0, { code: 'NETWORK' });
     } finally { clearTimeout(timer); }
+  }
+
+  /* ---------- Arrêt programmé du service ---------- */
+  /* Le serveur répond 503 MAINTENANCE : écran bloquant (ni mode démo ni vente possible), clavier coupé,
+     puis rechargement de la page dès que le serveur répond de nouveau. */
+  let downScreen = null;
+  function maintenance(until) {
+    if (downScreen) return;
+    const end = new Date(until);
+    const hour = isNaN(end) ? '' : end.toLocaleTimeString('fr-FR', { timeZone: 'America/Port-au-Prince', hour: '2-digit', minute: '2-digit' });
+    downScreen = document.createElement('div');
+    downScreen.id = 'maintenance';
+    downScreen.setAttribute('role', 'alert');
+    downScreen.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center;background:#0b1020;color:#fff;font:600 1.1rem/1.5 system-ui,sans-serif';
+    const lines = [
+      ['Sèvis la kanpe / Service arrêté', 'font-size:2.2rem;font-weight:800;color:#f5b301'],
+      ['Sistèm nan an antretyen' + (hour ? ', l ap reprann a ' + hour : '') + '.', ''],
+      ['Le système est en maintenance' + (hour ? ', reprise à ' + hour : '') + '.', ''],
+      ['Paj la ap rechaje poukont li. / La page se rechargera d’elle-même.', 'opacity:.7;font-weight:400;font-size:.95rem'],
+    ];
+    for (const [text, css] of lines) {
+      const p = document.createElement('p');
+      p.textContent = text;
+      p.style.cssText = 'margin:0;' + css;
+      downScreen.appendChild(p);
+    }
+    (document.body || document.documentElement).appendChild(downScreen);
+    for (const type of ['keydown', 'keypress', 'keyup']) {
+      window.addEventListener(type, (e) => { e.stopImmediatePropagation(); e.preventDefault(); }, true);
+    }
+    setInterval(async () => {
+      try { if ((await fetch(BASE + '/shop/config', { cache: 'no-store' })).ok) location.reload(); } catch (e) { /* toujours arrêté */ }
+    }, 60000);
   }
 
   /* ---------- Réglages et horloge ---------- */
@@ -82,7 +116,11 @@
     watchPause();
     // Les durées des jeux changent à minuit (jour suivant) : la page se recharge alors pour les prendre.
     setTimeout(() => location.reload(), Math.max(1000, PP.dayEnd(PP.dayStartOfKey(PP.dayKey(PP.now()))) - PP.now() + 3000));
-  })()).catch((e) => { console.info('Mode démo (tirages simulés, tickets locaux) :', e.message); });
+  })()).catch((e) => {
+    // Service arrêté : la page ne démarre pas du tout (surtout pas en mode démo, qui vendrait des tickets locaux).
+    if (e.code === 'MAINTENANCE') return new Promise(() => {});
+    console.info('Mode démo (tirages simulés, tickets locaux) :', e.message);
+  });
 
   /* ---------- Résultats des tours ---------- */
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));

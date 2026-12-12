@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 
 /** Sonde de santé des répartiteurs de charge : reste joignable en HTTP. */
-const HEALTH_PATH = '/api/v1/health';
+export const HEALTH_PATH = '/api/v1/health';
 
 /** Renvoie en 308 toute requête non sécurisée vers la même adresse en HTTPS (méthode et corps conservés). */
 export function forceHttps(req: Request, res: Response, next: NextFunction): void {
