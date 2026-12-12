@@ -31,7 +31,7 @@
     return m >= 1 && m <= 32 && m % 3 !== 0 ? 'co:' + m : null;
   };
 
-  /* Clés de mise : n:17  sp:17-20  st:19  co:17  six:31  col:1-3  doz:1-3  red black even odd low high */
+  /* Clés de mise : n:17  sp:17-20  st:19 (st:0 = 0-1-2, st:00 = 00-2-3)  co:17  six:31  col:1-3  doz:1-3  red black even odd low high */
   R.keyNumbers = function (key) {
     const [k, v] = key.split(':'), x = +v;
     const all = range(1, 36);
@@ -39,7 +39,7 @@
       case 'n': return [v];
       case 'sp': return R.SPLITS.has(v) ? v.split('-') : [];
       case 'co': return x >= 1 && x <= 32 && x % 3 !== 0 && String(x) === v ? [x, x + 1, x + 3, x + 4].map(String) : [];
-      case 'st': return range(x, x + 2);
+      case 'st': return v === '0' ? ['0', '1', '2'] : v === '00' ? ['00', '2', '3'] : range(x, x + 2);
       case 'six': return range(x, x + 5);
       case 'col': return all.filter((n) => n % 3 === x % 3);
       case 'doz': return range((x - 1) * 12 + 1, x * 12);

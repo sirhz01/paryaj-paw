@@ -68,7 +68,7 @@ describe('roulette américaine', () => {
   });
 
   it('rejette les clés qui ne sont pas sur le tapis', () => {
-    for (const key of ['n:37', 'n:000', 'n:01', 'st:2', 'st:37', 'six:34', 'six:2', 'col:4', 'doz:0', 'red:1', 'foo', 'n:']) {
+    for (const key of ['n:37', 'n:000', 'n:01', 'st:2', 'st:37', 'st:000', 'st:01', 'six:34', 'six:2', 'col:4', 'doz:0', 'red:1', 'foo', 'n:']) {
       expect(rouletteKeyNumbers(key)).toBeNull();
     }
   });
@@ -76,6 +76,8 @@ describe('roulette américaine', () => {
   it('énumère les numéros de chaque position', () => {
     expect(rouletteKeyNumbers('n:00')).toEqual(['00']);
     expect(rouletteKeyNumbers('st:19')).toEqual(['19', '20', '21']);
+    expect(rouletteKeyNumbers('st:0')).toEqual(['0', '1', '2']);
+    expect(rouletteKeyNumbers('st:00')).toEqual(['00', '2', '3']);
     expect(rouletteKeyNumbers('six:31')).toEqual(['31', '32', '33', '34', '35', '36']);
     expect(rouletteKeyNumbers('col:1')).toHaveLength(12);
     expect(rouletteKeyNumbers('col:3')![0]).toBe('3');
@@ -91,6 +93,12 @@ describe('roulette américaine', () => {
     expect(win('n:00', '00')).toBe(360000);
     expect(win('n:17', '18')).toBe(0);
     expect(win('st:19', '21')).toBe(50700);
+    expect(win('st:0', '0')).toBe(50700);
+    expect(win('st:0', '2')).toBe(50700);
+    expect(win('st:0', '00')).toBe(0);
+    expect(win('st:00', '00')).toBe(50700);
+    expect(win('st:00', '3')).toBe(50700);
+    expect(win('st:00', '1')).toBe(0);
     expect(win('six:1', '6')).toBe(25300);
     expect(win('col:2', '14')).toBe(12700);
     expect(win('doz:2', '13')).toBe(12700);

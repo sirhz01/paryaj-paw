@@ -107,7 +107,8 @@ export const ROULETTE_SPLITS: ReadonlySet<string> = (() => {
 })();
 
 /**
- * Clés de mise : n:17 n:0 n:00, sp:17-20 (cheval), st:19 (début de la rue : 1, 4 … 34), co:17 (carré,
+ * Clés de mise : n:17 n:0 n:00, sp:17-20 (cheval), st:19 (début de la rue : 1, 4 … 34 ; st:0 = 0-1-2 et
+ * st:00 = 00-2-3, les trios de la table américaine, payés comme une street), co:17 (carré,
  * coin bas-gauche : 1, 2, 4, 5 … 32), six:31 (1, 4 … 31), col:1-3, doz:1-3, red, black, even, odd, low,
  * high, basket (0, 00, 1, 2, 3). Renvoie null si la clé n'existe pas sur le tapis.
  */
@@ -120,6 +121,8 @@ export function rouletteKeyNumbers(key: string): string[] | null {
     case 'sp':
       return ROULETTE_SPLITS.has(value ?? '') ? (value as string).split('-') : null;
     case 'st':
+      if (value === '0') return ['0', '1', '2'];
+      if (value === '00') return ['00', '2', '3'];
       return Number.isInteger(x) && x >= 1 && x <= 34 && x % 3 === 1 && value === String(x) ? range(x, x + 2) : null;
     case 'co':
       return Number.isInteger(x) && x >= 1 && x <= 32 && x % 3 !== 0 && value === String(x)

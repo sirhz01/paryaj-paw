@@ -171,6 +171,8 @@ PP.ready.then(function () {
       if (!combo) return flash(m === 'sp' ? 'Cheval : toucher deux numéros voisins' : 'Carré : toucher deux numéros en diagonale', true);
       return addKey(combo);
     }
+    // Street : toucher 0 joue 0-1-2, toucher 00 joue 00-2-3 (trios de la table américaine).
+    if (m === 'st' && (key === 'n:0' || key === 'n:00')) return addKey('st:' + key.slice(2));
     // Street / Six lignes : une touche sur un numéro (hors 0 et 00).
     if (isNum && !['n:0', 'n:00'].includes(key) && (m === 'st' || m === 'six')) {
       const x = +key.slice(2), s = x - ((x - 1) % 3);
