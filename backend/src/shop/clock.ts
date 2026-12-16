@@ -52,13 +52,16 @@ export function dayStartMs(day: string): number {
 
 /**
  * Durées de chaque jeu pour un jour donné. Par défaut les valeurs du code ; le service des réglages branche ici
- * les durées versionnées (appliquées à partir du jour suivant leur création).
+ * les durées versionnées (appliquées à partir du jour suivant leur création). Avec `roundStartMs`, durées du tour qui
+ * commence à cet instant : la répartition mises / tirage / résultat peut changer en cours de journée, jamais la durée
+ * totale du tour (les numéros et les débuts de tour ne dépendent que du jour).
  */
-let timingsProvider: (day: string) => Timings = () => TIMINGS;
-export function setTimingsProvider(fn: (day: string) => Timings): void {
+export type TimingsProvider = (day: string, roundStartMs?: number) => Timings;
+let timingsProvider: TimingsProvider = () => TIMINGS;
+export function setTimingsProvider(fn: TimingsProvider): void {
   timingsProvider = fn;
 }
-const timingsOf = (game: ShopGame, day: string) => timingsProvider(day)[game];
+const timingsOf = (game: ShopGame, day: string, roundStartMs?: number) => timingsProvider(day, roundStartMs)[game];
 
 export type Phase = 'bet' | 'draw' | 'result';
 
@@ -94,9 +97,9 @@ export function nextRoundOf(game: ShopGame, day: string, round: number): { day: 
 }
 
 export function roundWindow(game: ShopGame, day: string, round: number) {
-  const { bet, draw } = timingsOf(game, day);
   const cycle = cycleSeconds(game, day) * 1000;
   const startMs = dayStartMs(day) + (round - 1) * cycle;
+  const { bet, draw } = timingsOf(game, day, startMs);
   return {
     startMs,
     drawStartMs: startMs + bet * 1000,
@@ -110,7 +113,7 @@ export function stateAt(game: ShopGame, ms: number): RoundState {
   const cycle = cycleSeconds(game, day) * 1000;
   const round = Math.min(Math.floor((ms - dayStartMs(day)) / cycle) + 1, roundsInDay(game, day));
   const w = roundWindow(game, day, round);
-  const { bet, draw } = timingsOf(game, day);
+  const { bet, draw } = timingsOf(game, day, w.startMs);
   const elapsed = ms - w.startMs;
   let phase: Phase, pt: number, dur: number;
   if (elapsed < bet * 1000) {

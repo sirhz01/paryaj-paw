@@ -284,8 +284,8 @@ export class ShopController {
       maxTicketCents: s.maxTicketCents,
       topLineEnabled: s.topLineEnabled,
       closeMarginSeconds: CLOSE_MARGIN_SECONDS,
-      // Durées du jour : un changement de réglage s'applique à partir du lendemain (les écrans se rechargent à minuit).
-      timings: this.settings.timingsOn(this.rounds.today()),
+      // Durées du tour en cours : un changement de réglage s'applique à partir du lendemain (les écrans se rechargent à minuit).
+      timings: this.settings.timingsAt(this.rounds.now()),
       grids: NUMBER_GAMES,
       wheelOrder: WHEEL_ORDER,
       paytables: s.paytables,
@@ -409,14 +409,14 @@ export class ShopAdminController {
   @Roles('super_admin', 'finance', 'auditor')
   async current() {
     const s = await this.settings.current();
-    return { settings: s, rtp: this.settings.rtp(s), timings: this.settings.timingsPlan(this.rounds.today()) };
+    return { settings: s, rtp: this.settings.rtp(s), timings: this.settings.timingsPlan(this.rounds.now()) };
   }
 
   @Put('settings')
   @Roles('super_admin')
   async update(@CurrentStaff() staff: StaffPrincipal, @Body() dto: ShopSettingsDto) {
     const s = await this.settings.update(staff.id, dto);
-    return { settings: s, rtp: this.settings.rtp(s), timings: this.settings.timingsPlan(this.rounds.today()) };
+    return { settings: s, rtp: this.settings.rtp(s), timings: this.settings.timingsPlan(this.rounds.now()) };
   }
 
   @Get('dashboard')

@@ -2,8 +2,8 @@ import { Inject, Injectable, OnApplicationShutdown, OnModuleInit } from '@nestjs
 import { AuditService } from '../common/audit.service';
 import { AppError } from '../common/errors';
 import { DATABASE, Database, Queryable } from '../database/db';
-import { dayStartMs, nextDayKey, setTimingsProvider } from './clock';
-import { RtpLine, ShopPaytables, TIMINGS, Timings, rouletteOddsForRtp, rtpReport, validatePaytables, validateTimings } from './games';
+import { dayKeyOf, dayStartMs, nextDayKey, setTimingsProvider, stateAt } from './clock';
+import { RtpLine, SHOP_GAMES, ShopPaytables, TIMINGS, Timings, rouletteOddsForRtp, rtpReport, validatePaytables, validateTimings } from './games';
 
 export interface ShopSettings {
   version: number;
@@ -48,11 +48,40 @@ const COLUMNS = `version, point_of_sale AS "pointOfSale", issuer, terminals, sta
 /** Une version créée avant l'ajout des durées (colonne NULL) garde les valeurs par défaut. */
 const withTimings = (s: ShopSettings | undefined): ShopSettings => (s ? { ...s, timings: s.timings ?? TIMINGS } : (s as unknown as ShopSettings));
 
+export interface TimingVersion {
+  /** Instant de création de la version. */
+  at: number;
+  timings: Timings;
+  /** Instant à partir duquel ses durées s'appliquent le jour même ; null : seulement à partir du lendemain. */
+  effectiveAt: number | null;
+}
+
+const cycleOf = (t: { bet: number; draw: number; result: number }) => t.bet + t.draw + t.result;
+
+/**
+ * Durées applicables au jour `day` : celles de la dernière version créée avant le début de ce jour.
+ * Avec `roundStartMs`, une version du jour même portant `effectiveAt` s'applique aussi aux tours qui commencent après cet
+ * instant, jeu par jeu et seulement si la durée totale du tour est inchangée : les numéros de tour ne bougent jamais.
+ */
+export function resolveTimings(versions: readonly TimingVersion[], day: string, roundStartMs?: number): Timings {
+  const start = dayStartMs(day);
+  let found: Timings = TIMINGS;
+  for (const v of versions) if (v.at < start) found = v.timings;
+  if (roundStartMs === undefined) return found;
+  for (const v of versions) {
+    if (v.at < start || v.effectiveAt === null || v.effectiveAt > roundStartMs) continue;
+    const merged = { ...found };
+    for (const game of SHOP_GAMES) if (cycleOf(v.timings[game]) === cycleOf(found[game])) merged[game] = v.timings[game];
+    found = merged;
+  }
+  return found;
+}
+
 /** Paramètres versionnés : chaque modification ajoute une version, la plus récente s'applique. */
 @Injectable()
 export class ShopSettingsService implements OnModuleInit, OnApplicationShutdown {
   /** Durées par version (instant de création → durées), pour savoir quelles durées s'appliquent à un jour donné. */
-  private timingVersions: { at: number; timings: Timings }[] = [];
+  private timingVersions: TimingVersion[] = [];
   private timer?: NodeJS.Timeout;
 
   constructor(
@@ -61,7 +90,7 @@ export class ShopSettingsService implements OnModuleInit, OnApplicationShutdown 
   ) {}
 
   async onModuleInit(): Promise<void> {
-    setTimingsProvider((day) => this.timingsOn(day));
+    setTimingsProvider((day, roundStartMs) => resolveTimings(this.timingVersions, day, roundStartMs));
     await this.loadTimings();
     // Rechargé régulièrement : une modification faite ailleurs ou le passage à minuit sont pris en compte sans redémarrage.
     this.timer = setInterval(() => void this.loadTimings().catch(() => undefined), 10_000);
@@ -73,23 +102,27 @@ export class ShopSettingsService implements OnModuleInit, OnApplicationShutdown 
   }
 
   private async loadTimings(): Promise<void> {
-    const { rows } = await this.db.query<{ at: Date; timings: Timings | null }>(
-      'SELECT created_at AS at, timings FROM shop_settings ORDER BY version',
+    const { rows } = await this.db.query<{ at: Date; timings: Timings | null; effectiveAt: Date | null }>(
+      'SELECT created_at AS at, timings, timings_effective_at AS "effectiveAt" FROM shop_settings ORDER BY version',
     );
-    this.timingVersions = rows.map((r) => ({ at: new Date(r.at).getTime(), timings: r.timings ?? TIMINGS }));
+    this.timingVersions = rows.map((r) => ({
+      at: new Date(r.at).getTime(),
+      timings: r.timings ?? TIMINGS,
+      effectiveAt: r.effectiveAt ? new Date(r.effectiveAt).getTime() : null,
+    }));
   }
 
-  /** Durées applicables au jour `day` : celles de la dernière version créée avant le début de ce jour. */
-  timingsOn(day: string): Timings {
-    const start = dayStartMs(day);
-    let found: Timings = TIMINGS;
-    for (const v of this.timingVersions) if (v.at < start) found = v.timings;
-    return found;
+  /** Durées du tour en cours de chaque jeu à l'instant `now`. */
+  timingsAt(now: number): Timings {
+    const day = dayKeyOf(now);
+    return Object.fromEntries(
+      SHOP_GAMES.map((game) => [game, resolveTimings(this.timingVersions, day, stateAt(game, now).startMs)[game]]),
+    ) as Timings;
   }
 
-  /** Durées du jour et de demain, pour l'écran d'administration. */
-  timingsPlan(today: string): { today: Timings; tomorrow: Timings } {
-    return { today: this.timingsOn(today), tomorrow: this.timingsOn(nextDayKey(today)) };
+  /** Durées en cours et de demain, pour l'écran d'administration. */
+  timingsPlan(now: number): { today: Timings; tomorrow: Timings } {
+    return { today: this.timingsAt(now), tomorrow: resolveTimings(this.timingVersions, nextDayKey(dayKeyOf(now))) };
   }
 
   async current(q: Queryable = this.db): Promise<ShopSettings> {

@@ -1,5 +1,6 @@
 import { cycleSeconds, dayStartMs, roundWindow, roundsInDay, setTimingsProvider, stateAt } from './clock';
 import { TIMINGS, Timings, validateTimings } from './games';
+import { TimingVersion, resolveTimings } from './settings.service';
 
 describe('durées des tours', () => {
   afterEach(() => setTimingsProvider(() => TIMINGS));
@@ -33,5 +34,42 @@ describe('durées des tours', () => {
     expect(roundsInDay('keno', today)).not.toBe(roundsInDay('keno', tomorrow));
     expect(stateAt('keno', dayStartMs(tomorrow) + 30_000)).toMatchObject({ day: tomorrow, round: 1, phase: 'bet' });
     expect(stateAt('keno', dayStartMs(tomorrow) - 1_000)).toMatchObject({ day: today, phase: 'result' });
+  });
+
+  describe('changement appliqué le jour même', () => {
+    const day = '2026-12-16';
+    const start = dayStartMs(day);
+    const fast: Timings = { ...TIMINGS, roulette: { bet: 108, draw: 7, result: 10 } };
+    const slow: Timings = { ...TIMINGS, roulette: { bet: 90, draw: 25, result: 10 } };
+    const switchAt = start + 125_000 * 10 + 60_000; // au milieu du 11e tour
+    const versions: TimingVersion[] = [
+      { at: start - 1_000, timings: fast, effectiveAt: null },
+      { at: switchAt - 300_000, timings: slow, effectiveAt: switchAt },
+    ];
+
+    it('bascule au début du tour suivant, sans toucher au tour en cours ni aux tours passés', () => {
+      setTimingsProvider((d, at) => resolveTimings(versions, d, at));
+      const bets = (round: number) => (roundWindow('roulette', day, round).drawStartMs - roundWindow('roulette', day, round).startMs) / 1000;
+      expect([1, 10, 11].map(bets)).toEqual([108, 108, 108]);
+      expect([12, 13, 500].map(bets)).toEqual([90, 90, 90]);
+      // Le résultat tombe à la même seconde et les tours s'enchaînent comme avant.
+      for (const round of [11, 12]) {
+        const w = roundWindow('roulette', day, round);
+        expect(w.startMs).toBe(start + (round - 1) * 125_000);
+        expect(w.drawEndMs).toBe(w.startMs + 115_000);
+        expect(w.nextStartMs).toBe(w.startMs + 125_000);
+      }
+      expect(stateAt('roulette', start + 125_000 * 10 + 100_000)).toMatchObject({ round: 11, phase: 'bet', left: 8 });
+      expect(stateAt('roulette', start + 125_000 * 11 + 100_000)).toMatchObject({ round: 12, phase: 'draw', dur: 25, left: 15 });
+      expect(roundWindow('roulette', '2026-12-17', 1).drawStartMs - dayStartMs('2026-12-17')).toBe(90_000);
+    });
+
+    it('attend le lendemain si la durée totale du tour change, ou sans instant d’effet', () => {
+      const longer: Timings = { ...TIMINGS, roulette: { bet: 100, draw: 25, result: 10 } };
+      const at = switchAt + 3_600_000;
+      expect(resolveTimings([versions[0], { ...versions[1], timings: longer }], day, at).roulette).toEqual(fast.roulette);
+      expect(resolveTimings([versions[0], { ...versions[1], effectiveAt: null }], day, at).roulette).toEqual(fast.roulette);
+      expect(resolveTimings([versions[0], { ...versions[1], timings: longer }], '2026-12-17').roulette).toEqual(longer.roulette);
+    });
   });
 });
