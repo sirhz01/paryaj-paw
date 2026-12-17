@@ -37,7 +37,7 @@ function writeConfig(patch) {
   return next;
 }
 
-// Serveur par défaut : le système en ligne (Vercel + base Neon). La caisse et le back-office travaillent
+// Serveur par défaut : le système en ligne (Railway). La caisse et le back-office travaillent
 // ainsi sur les mêmes comptes, paris et caisses.
 const DEFAULT_SERVER = 'https://paryajpaw.online';
 

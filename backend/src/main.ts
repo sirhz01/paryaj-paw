@@ -11,7 +11,7 @@ import { serveFront } from './front';
 import { loadEnvFile } from './scripts/env';
 
 /**
- * En production (déploiement : Vercel, conteneur…), applique les migrations SQL en attente au démarrage,
+ * En production (Railway), applique les migrations SQL en attente au démarrage,
  * puis démarre. La base reste ainsi en phase avec le code sans étape manuelle. Idempotent (table
  * schema_migrations). Hors production, `npm run migrate` reste l'étape explicite.
  */

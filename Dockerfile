@@ -1,5 +1,5 @@
 # Image unique de Paryaj Paw (Railway) : l'API NestJS et les pages de la boutique (caisse, administration, écrans TV),
-# servies par le même serveur et la même adresse. Le conteneur de Vercel reste décrit par backend/Dockerfile.
+# servies par le même serveur et la même adresse.
 
 FROM node:22-slim AS build
 WORKDIR /repo

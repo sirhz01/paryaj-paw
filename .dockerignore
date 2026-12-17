@@ -3,7 +3,6 @@
 **/coverage
 **/.env*
 .git
-.vercel
 .claude
 backend/.demo-db*
 desktop
