@@ -4,7 +4,9 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import { NextFunction, Request, Response } from 'express';
 
-const PAGES = ['index', 'caisse', 'admin', 'roulette', 'keno', 'luckysix', 'luckyx', 'rgpd', 'cgu', 'contact'];
+const PAGES = ['index', 'caisse', 'admin', 'roulette', 'keno', 'luckysix', 'luckyx', 'telecharger', 'rgpd', 'cgu', 'contact'];
+/** Fichiers servis à la racine : application d'administration installable et icônes. */
+const ROOT_FILES = ['admin.webmanifest', 'sw-admin.js', 'icon-32.png', 'icon-180.png'];
 const ASSET_DIRS = ['css', 'js', 'assets'];
 /** Pages publiques référencées dans le sitemap ; la caisse et les écrans TV restent hors des moteurs de recherche. */
 const INDEXED = ['index', 'cgu', 'rgpd', 'contact'];
@@ -47,7 +49,10 @@ export function serveFront(app: NestExpressApplication, dir: string): void {
     readFileSync(join(root, `${name}.html`), 'utf8')
       .replace(ORIGIN_TOKEN, originOf(req))
       .replace(/\b(src|href)="((?:js|css)\/[^"?]+)"/g, `$1="$2?v=${version}"`);
-  const pages = new Map<string, string>([['/', 'index'], ...PAGES.map((p): [string, string] => [`/${p}.html`, p])]);
+  // Seulement les pages présentes : le site construit (web/dist) n'en contient qu'une partie. « /admin » vaut « /admin.html ».
+  const present = PAGES.filter((p) => existsSync(join(root, `${p}.html`)));
+  const pages = new Map<string, string>([['/', 'index'], ...present.flatMap((p): [string, string][] => [[`/${p}.html`, p], [`/${p}`, p]])]);
+  const rootFiles = new Set([...ROOT_FILES, 'robots.txt', 'sitemap.xml'].filter((f) => existsSync(join(root, f))).map((f) => `/${f}`));
 
   // Les pages HTML sont toujours revalidées (no-cache) ; seuls les js/css/images sont mis en cache.
   const sendPage = (res: Response, name: string, req: Request, status = 200): void =>
@@ -55,6 +60,8 @@ export function serveFront(app: NestExpressApplication, dir: string): void {
 
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.method !== 'GET') return next();
+    // Un robots.txt ou un sitemap.xml du site construit passe avant celui généré ici. Service worker : toujours revalidé.
+    if (rootFiles.has(req.path)) return void res.sendFile(join(root, req.path), { maxAge: 0 });
     if (req.path === '/robots.txt') return void res.type('text/plain').send(robotsTxt(originOf(req)));
     if (req.path === '/sitemap.xml') return void res.type('application/xml').send(sitemapXml(originOf(req)));
     if (req.path === '/favicon.ico') return void res.redirect(301, '/assets/icon-32.png');

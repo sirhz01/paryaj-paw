@@ -528,3 +528,6 @@ PP.ready.then(function () {
   else if (A.token) start();
   else showLogin();
 });
+
+/* Application installable sur téléphone (ici et non dans la page : la politique de sécurité du serveur refuse les scripts en ligne). */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw-admin.js').catch(() => {});
