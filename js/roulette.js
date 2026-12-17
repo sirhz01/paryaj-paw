@@ -117,13 +117,15 @@ PP.ready.then(function () {
     wheel.ballDot.classList.add('in');
   }
 
+  /* Derniers résultats, et sur la roue le nombre de sorties de chaque numéro (400 derniers tirages) : chaque boule
+     sortie ajoute 1 à son numéro, allonge sa barre et peut changer sa couleur. */
+  let statsKey = '';
   function renderLatest(s) {
-    PP.recent('roulette', s, 50).then((list) => {
+    PP.recent('roulette', s, 10).then((list) => {
       $('latest').innerHTML = '<span>LATEST RESULTS</span>' + list.slice(0, 10).map((r) => `<span class="chip ${R.color(r.n)}">${r.n}</span>`).join('');
-      const counts = {};
-      list.forEach((r) => { counts[r.n] = (counts[r.n] || 0) + 1; });
-      wheel.setStats(counts, list.map((r) => r.n));
     });
+    const key = (statsKey = s.day + ':' + s.round + ':' + s.phase);
+    PP.rouletteStats(s).then((st) => { if (st && key === statsKey) wheel.setStats(st.counts, st.draws); });
   }
 
   /* Le résultat vient du serveur au début du tirage ; on applique la phase d'après l'heure d'arrivée. */

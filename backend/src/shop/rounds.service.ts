@@ -5,7 +5,7 @@ import { hashServerSeed, newServerSeed } from '../fairness/provably-fair';
 import { SHOP_CLOCK, ShopClock, RoundState, dayKeyOf, roundWindow, roundsInDay, stateAt } from './clock';
 import { drawRound } from './draw';
 import { CashierPresence } from './presence.service';
-import { CLOSE_MARGIN_SECONDS, SHOP_GAMES, ShopGame, ShopResult, TicketLine, ticketWin } from './games';
+import { CLOSE_MARGIN_SECONDS, SHOP_GAMES, ShopGame, ShopResult, TicketLine, WHEEL_ORDER, ticketWin } from './games';
 import { ShopSettings, ShopSettingsService } from './settings.service';
 
 export const DAY_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
@@ -38,6 +38,15 @@ export interface RoundView {
 
 const ROUND_COLUMNS = `game, day::text AS day, round_no AS round, server_seed AS "serverSeed",
   server_seed_hash AS "serverSeedHash", result`;
+
+/** Tirages pris en compte par la roue de l'écran TV de la roulette (comme la roulette de référence). */
+export const ROULETTE_STATS_WINDOW = 400;
+
+export interface RouletteStats {
+  draws: number;
+  last: { day: string; round: number } | null;
+  counts: Record<string, number>;
+}
 
 @Injectable()
 export class RoundsService {
@@ -148,6 +157,25 @@ export class RoundsService {
       .map((r) => this.view(r, now))
       .filter((v) => v.serverSeed !== undefined)
       .slice(0, limit);
+  }
+
+  /**
+   * Roue de l'écran TV de la roulette : nombre de sorties de chaque numéro sur ses `window` derniers tirages terminés
+   * (chiffres sous les cases, longueur et couleur des barres, pourcentages de l'anneau). `last` : le tour le plus
+   * récent compté, pour que l'écran sache si le tirage qui vient de finir y est déjà.
+   */
+  async rouletteStats(window: number): Promise<RouletteStats> {
+    const now = this.now();
+    const { rows } = await this.db.query<{ day: string; round: number; n: string }>(
+      `SELECT day::text AS day, round_no AS round, result->>'n' AS n FROM shop_rounds
+        WHERE game = 'roulette' AND draw_starts_at <= to_timestamp($1::double precision / 1000)
+        ORDER BY day DESC, round_no DESC LIMIT $2`,
+      [now, window + 2],
+    );
+    const done = rows.filter((r) => now >= roundWindow('roulette', r.day, r.round).drawEndMs).slice(0, window);
+    const counts: Record<string, number> = Object.fromEntries(WHEEL_ORDER.map((n) => [n, 0]));
+    for (const r of done) counts[r.n] = (counts[r.n] ?? 0) + 1;
+    return { draws: done.length, last: done.length ? { day: done[0].day, round: done[0].round } : null, counts };
   }
 
   /** Tours déjà tirés d'un jour d'Haïti (boules sorties), du plus récent au plus ancien. */

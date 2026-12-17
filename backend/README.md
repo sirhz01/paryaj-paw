@@ -114,6 +114,7 @@ Préfixe : `/api/v1`. 🔒 = jeton joueur (`Authorization: Bearer …`), 🛡️
 | GET | `/tickets`, `/tickets/:code` 🔒 | Historique par jeu (en attente, gagnant, perdant, remboursé), détail par code |
 | GET | `/shop/config`, `/shop/state` | Boutique : réglages d'affichage, horloge du serveur et tour en cours de chaque jeu (public) |
 | GET | `/shop/rounds/:game/latest`, `/shop/rounds/:game/:day/:round` | Résultats des tours de la boutique (public) |
+| GET | `/shop/rounds/roulette/stats?window=400` | Roue de l'écran TV : nombre de sorties de chaque numéro sur les 400 derniers tirages terminés (public) |
 | POST | `/shop/verify` | Recalcule le résultat d'un tour de la boutique à partir de sa graine (public) |
 | POST, GET | `/shop/tickets`, `/shop/tickets/:id` 🛡️ | Vente et consultation d'un ticket en caisse (rôle `cashier`) |
 | POST | `/shop/tickets/:id/pay` 🛡️ | Décaissement d'un ticket gagnant |

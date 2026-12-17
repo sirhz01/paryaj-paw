@@ -170,6 +170,27 @@
     return [];
   };
 
+  /* Roue de la roulette : sorties de chaque numéro sur les 400 derniers tirages terminés (comme la roulette de référence).
+     On attend que le tirage qui vient de finir soit compté (le serveur peut avoir une fraction de seconde de retard). */
+  PP.STATS_WINDOW = 400;
+  PP.rouletteStats = async function (s) {
+    const expect = s.phase === 'result' ? s.round : s.round - 1;
+    if (!PP.online) {
+      const counts = {};
+      let draws = 0;
+      for (let r = expect; r > 0 && draws < PP.STATS_WINDOW; r--, draws++) { const n = PP.result('roulette', s.day, r).n; counts[n] = (counts[n] || 0) + 1; }
+      return { draws, counts };
+    }
+    for (let i = 0; i < 4; i++) {
+      try {
+        const st = await http('GET', `/shop/rounds/roulette/stats?window=${PP.STATS_WINDOW}`);
+        if (!expect || (st.last && st.last.round === expect && st.last.day === PP.dayKey(s.day)) || i === 3) return st;
+      } catch (e) { if (i === 3) return null; }
+      await wait(400);
+    }
+    return null;
+  };
+
   /* ---------- Caissier ---------- */
   const MESSAGES = {
     NETWORK: 'Serveur injoignable.',

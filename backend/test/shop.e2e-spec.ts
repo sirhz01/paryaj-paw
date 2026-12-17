@@ -199,6 +199,26 @@ describe('Boutique (e2e)', () => {
       expect(during.body.rounds.map((r: { round: number }) => r.round)).not.toContain(11);
     });
 
+    it('roue de la roulette : sorties de chaque numéro, tirages terminés seulement', async () => {
+      at(11, 36.5);
+      const res = await api().get('/api/v1/shop/rounds/roulette/stats?window=5').expect(200);
+      expect(Object.keys(res.body.counts).sort()).toEqual([...WHEEL_ORDER].sort());
+      const total = Object.values(res.body.counts as Record<string, number>).reduce((a, b) => a + b, 0);
+      expect(total).toBe(res.body.draws);
+      expect(res.body.draws).toBeGreaterThan(0);
+      expect(res.body.draws).toBeLessThanOrEqual(5);
+      expect(res.body.last).toEqual({ day: DAY, round: 11 });
+      const latest = await api().get(`/api/v1/shop/rounds/roulette/latest?limit=${res.body.draws}`).expect(200);
+      const seen: Record<string, number> = {};
+      latest.body.rounds.forEach((r: { result: { n: string } }) => { seen[r.result.n] = (seen[r.result.n] ?? 0) + 1; });
+      Object.entries(seen).forEach(([n, c]) => expect(res.body.counts[n]).toBe(c));
+      at(11, 26);
+      const during = await api().get('/api/v1/shop/rounds/roulette/stats').expect(200);
+      expect(during.body.last?.round).not.toBe(11);
+      await api().get('/api/v1/shop/rounds/roulette/stats?window=0').expect(400);
+      await api().get('/api/v1/shop/rounds/roulette/stats?window=5000').expect(400);
+    });
+
     it('results : les boules d\'un jeu pour un jour, tirages terminés seulement', async () => {
       at(11, 36.5);
       const res = await api().get(`/api/v1/shop/results?game=roulette&day=${DAY}`).expect(200);

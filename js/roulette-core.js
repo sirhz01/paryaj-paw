@@ -190,11 +190,13 @@
     const b = el('circle', { id: 'ball', cx: 0, cy: -95.3, r: 3, fill: '#f6f6f2', stroke: '#9a9a90', 'stroke-width': .4 }, ball);
     /* reflet vitré fixe sur le cœur (ne tourne pas avec la roue) */
     el('ellipse', { cx: -17, cy: -26, rx: 30, ry: 13, fill: 'rgba(255,255,255,.17)', transform: 'rotate(-28 -17 -26)', 'pointer-events': 'none' });
-    /* Statistiques des derniers tirages (visibles pendant les mises, la roue est alors sur le côté) :
-       - anneau de chiffres : nombre de sorties de chaque case, juste sous les numéros ;
-       - histogramme en secteurs larges autour du moyeu : plus la case est sortie, plus le secteur est long
-         (rouge/orange = cases chaudes, jaune = moyennes, vert/bleu = froides) ;
-       - anneau extérieur : part des derniers tirages par catégorie (pair, impair, rouge, noir, douzaines…). */
+    /* Statistiques des 400 derniers tirages (visibles pendant les mises, la roue est alors sur le côté), comme la
+       roulette de référence ; elles cachent le bois du moyeu, qui revient pour le tirage :
+       - anneau de chiffres sous les cases : combien de fois chaque numéro est sorti ;
+       - une barre par case, du disque central vers les chiffres : sa longueur suit ce nombre (la plus longue = le
+         numéro le plus sorti) et sa couleur son rang : rouge = le plus sorti, orange = chauds, jaune = moyens,
+         vert = froids, bleu = le moins sorti ;
+       - anneau extérieur : part de ces tirages par catégorie (zéro, douzaines, manque/passe, rouge/noir, impair/pair). */
     const statsG = el('g', { id: 'statsG' }, rotor);
     const ringG = el('g', { id: 'ringG' });
     const CATS = [
@@ -203,21 +205,25 @@
       ['RED', (n) => R.color(n) === 'red', '#b3201c'], ['BLACK', (n) => R.color(n) === 'black', '#15181b'],
       ['ODD', (n) => +n >= 1 && +n % 2 === 1, '#1d4a36'], ['EVEN', (n) => +n >= 1 && +n % 2 === 0, '#1d4a36'],
     ];
-    const setStats = (counts, results = []) => {
+    const R0 = 19, R1 = 50;   // barres : du disque central (R0) jusqu'à l'anneau des chiffres (R1)
+    const setStats = (counts, draws = 0) => {
       statsG.innerHTML = ''; ringG.innerHTML = '';
-      const vals = R.ORDER.map((n) => counts[n] || 0), max = Math.max(1, ...vals);
-      const sorted = [...vals].sort((a, b) => b - a), hot = sorted[5], cold = sorted[31];
+      const vals = R.ORDER.map((n) => counts[n] || 0), max = Math.max(...vals), min = Math.min(...vals);
+      const sorted = [...vals].sort((a, b) => b - a), hot = sorted[6], cold = sorted[29];
+      const heat = (v) => (max === min ? '#e8d63a' : v === max ? '#e2342d' : v === min ? '#2f9be0' : v >= hot ? '#f08a24' : v <= cold ? '#35c34a' : '#e8d63a');
+      el('circle', { r: 57.4, fill: '#151a3c' }, statsG);
+      el('circle', { r: R1 + .6, fill: 'none', stroke: 'rgba(255,255,255,.16)', 'stroke-width': .5 }, statsG);
       R.ORDER.forEach((n, i) => {
-        const v = vals[i], a0 = (i - .5) * th + .35, a1 = (i + .5) * th - .35;
-        const col = v === 0 ? '#3b82d6' : v >= hot && v > 0 ? (v === max ? '#e2342d' : '#f08a24') : v <= cold ? '#35b34a' : '#e8d63a';
-        el('path', { d: sector(36.5, 50, a0, a1), fill: '#151a3c' }, statsG);
-        el('path', { d: sector(36.5, 36.5 + 13.5 * Math.max(v / max, .06), a0, a1), fill: col }, statsG);
-        const t = el('text', { x: 0, y: -52.2, 'text-anchor': 'middle', 'font-size': 5, fill: '#ffffff', 'font-weight': 700, transform: `rotate(${i * th})` }, statsG);
+        const v = vals[i], a0 = (i - .5) * th + .3, a1 = (i + .5) * th - .3;
+        if (v > 0) el('path', { d: sector(R0, R0 + (R1 - R0) * Math.max(v / max, .04), a0, a1), fill: heat(v) }, statsG);
+        const t = el('text', { x: 0, y: -52.6, 'text-anchor': 'middle', 'font-size': v > 99 ? 4.2 : 5, fill: '#ffffff', 'font-weight': 700, transform: `rotate(${i * th})` }, statsG);
         t.textContent = v;
       });
+      el('circle', { r: R0 - .4, fill: '#0c1024', stroke: 'rgba(255,255,255,.14)', 'stroke-width': .6 }, statsG);
       CATS.forEach(([label, test, fill], k) => {
         const a0 = k * 36 + .8, a1 = (k + 1) * 36 - .8, id = 'ringArc' + k;
-        const share = results.length ? (100 * results.filter((r) => test(String(r))).length / results.length).toFixed(1) + '%' : '–';
+        const hits = R.ORDER.reduce((sum, n) => sum + (test(n) ? counts[n] || 0 : 0), 0);
+        const share = draws ? (100 * hits / draws).toFixed(1) + '%' : '–';
         const [x0, y0] = pt(106.5, a0), [x1, y1] = pt(106.5, a1);
         el('path', { d: `M${x0} ${y0}A106.5 106.5 0 0 1 ${x1} ${y1}`, fill: 'none', stroke: fill, 'stroke-width': 11 }, ringG);
         const [u0, v0] = pt(104.6, a0), [u1, v1] = pt(104.6, a1);

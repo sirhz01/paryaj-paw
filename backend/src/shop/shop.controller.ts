@@ -23,7 +23,7 @@ import { AppError } from '../common/errors';
 import { AppConfig, CONFIG } from '../config';
 import { IDEMPOTENCY_KEY } from '../fairness/dto';
 import { CLOSE_MARGIN_SECONDS, NUMBER_GAMES, SHOP_GAMES, ShopGame, ShopPaytables, Timings, WHEEL_ORDER } from './games';
-import { DAY_FORMAT, RoundsService } from './rounds.service';
+import { DAY_FORMAT, ROULETTE_STATS_WINDOW, RoundsService } from './rounds.service';
 import { ShopSettingsService } from './settings.service';
 import { TicketsService } from './tickets.service';
 
@@ -154,6 +154,15 @@ class LatestQuery {
   @Min(1)
   @Max(50)
   limit?: number;
+}
+
+class StatsQuery {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(1000)
+  window?: number;
 }
 
 class DayQuery {
@@ -305,6 +314,12 @@ export class ShopController {
   @Get('results')
   async results(@Query() q: ResultsQuery) {
     return { serverTime: this.rounds.now(), game: q.game, day: q.day, rounds: await this.rounds.byDay(q.game, q.day) };
+  }
+
+  /** Roue de l'écran TV de la roulette : sorties de chaque numéro sur les derniers tirages terminés (400 par défaut). */
+  @Get('rounds/roulette/stats')
+  async rouletteStats(@Query() q: StatsQuery) {
+    return { serverTime: this.rounds.now(), ...(await this.rounds.rouletteStats(q.window ?? ROULETTE_STATS_WINDOW)) };
   }
 
   @Get('rounds/:game/latest')
