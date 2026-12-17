@@ -94,22 +94,40 @@ PP.ready.then(function () {
   function setIdle(on) {
     if (on === idleOn) return;
     idleOn = on; idleLast = 0;
-    if (on) { setT(wheel.rotor, 0); setT(wheel.ball, 0); wheel.ball.style.transform = 'rotate(0deg)'; requestAnimationFrame(idleFrame); }
+    if (on) { stopDraw(); setT(wheel.rotor, 0); setT(wheel.ball, 0); wheel.ball.style.transform = 'rotate(0deg)'; requestAnimationFrame(idleFrame); }
   }
 
-  function spin(s, n, resume) {
-    const k = R.ORDER.indexOf(n), remaining = s.dur - s.t;
+  /* Tirage calculé à chaque image d'après l'heure, sans transition CSS : la roue ralentit jusqu'à présenter en haut la case
+     du numéro tiré ; la bille tourne en sens inverse et se rapproche de cette case. CATCH secondes avant la fin, la case
+     attrape la bille : dès lors la bille tourne avec la roue, tombe dans sa case et n'en sort plus. Avant, roue et bille
+     avaient chacune leur transition avec un ralenti différent : la bille, déjà tombée, glissait d'une case à l'autre
+     jusqu'à l'arrêt. */
+  const CATCH = 1.25;
+  let drawAnim = 0;
+  function stopDraw() { if (drawAnim) cancelAnimationFrame(drawAnim); drawAnim = 0; }
+  function spin(s, n) {
+    stopDraw();
+    const k = R.ORDER.indexOf(n), pocket = k * th, T = s.dur, tc = Math.max(.5, T - CATCH);
+    const start = performance.now() - s.t * 1000;   // arrivée en cours de tirage : on reprend au bon endroit
+    const r0 = rotorAngle;
+    const rEnd = -pocket - 360 * Math.round(6 - (r0 + pocket) / 360);   // environ 6 tours ; à la fin, la case du numéro est en haut
+    const m = Math.round(14 - (r0 + pocket) / 360), lag0 = -(r0 + pocket) - 360 * m;   // la bille part de 0°, environ 14 tours d'avance sur la case
     const rotor = wheel.rotor, ball = wheel.ball;
     wheel.ballDot.classList.remove('in', 'drop');
     setT(rotor, 0); setT(ball, 0);
-    rotor.style.transform = `rotate(${rotorAngle}deg)`; ball.style.transform = 'rotate(0deg)';
-    void rotor.getBoundingClientRect();
-    setT(rotor, remaining, 'cubic-bezier(.1,.55,.2,1)'); setT(ball, remaining, 'cubic-bezier(.25,.45,.25,1)');
-    rotorAngle = -k * th;
-    rotor.style.transform = `rotate(${rotorAngle - 360 * 6}deg)`;
-    ball.style.transform = `rotate(${360 * 8}deg)`;
+    rotorAngle = -pocket;
+    const frame = (now) => {
+      const t = Math.min(T, Math.max(0, (now - start) / 1000)), y = t / T, x = Math.min(1, t / tc);
+      const r = r0 + (rEnd - r0) * (1 - Math.pow(1 - y, 3));             // la roue ralentit jusqu'à l'arrêt
+      const b = r + pocket + 360 * m + lag0 * Math.pow(1 - x, 2);         // écart bille / case : nul à partir de CATCH
+      rotor.style.transform = `rotate(${r}deg)`;
+      ball.style.transform = `rotate(${b}deg)`;
+      drawAnim = t < T ? requestAnimationFrame(frame) : 0;
+    };
+    drawAnim = requestAnimationFrame(frame);
   }
   function settle(n) {
+    stopDraw();
     const k = R.ORDER.indexOf(n);
     rotorAngle = -k * th;
     setT(wheel.rotor, 0); setT(wheel.ball, 0);

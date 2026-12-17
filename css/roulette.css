@@ -49,9 +49,9 @@ body.roulette {
 #rotor, #ballRot { transform-origin: 0 0; }
 #ball { transition: transform .9s cubic-bezier(.3, 1.6, .5, 1); }
 #ball.in { transform: translateY(35.3px); }
-/* La bille reste sur la piste, au-dessus des numéros, et fait de petits sauts sur les butées ; elle ne traverse les numéros que dans les derniers instants pour tomber dans sa case (28 = de la piste jusqu'à la case). */
+/* La bille reste sur la piste, au-dessus des numéros, et fait de petits sauts sur les butées ; elle ne traverse les numéros que dans les derniers instants pour tomber dans sa case (28 = de la piste jusqu'à la case). Dès 89 % (la case l'a attrapée, voir CATCH dans js/roulette.js) elle descend tout droit : plus de pas de côté. */
 #ball.drop { animation: ballDrop 3.2s ease-in-out forwards; }
-@keyframes ballDrop { 0%, 62% { transform: translate(0, 0); } 66% { transform: translate(0, 1.2px); } 72% { transform: translate(-3.4px, 0); } 78% { transform: translate(2.8px, 2.6px); } 84% { transform: translate(-2.2px, 1.4px); } 89% { transform: translate(1.6px, 8px); } 94% { transform: translate(0, 22px); } 97% { transform: translate(0, 30px); } 100% { transform: translate(0, 35.3px); } }
+@keyframes ballDrop { 0%, 62% { transform: translate(0, 0); } 66% { transform: translate(0, 1.2px); } 72% { transform: translate(-3.4px, 0); } 78% { transform: translate(2.8px, 2.6px); } 84% { transform: translate(-2.2px, 1.4px); } 89% { transform: translate(0, 8px); } 94% { transform: translate(0, 22px); } 97% { transform: translate(0, 30px); } 100% { transform: translate(0, 35.3px); } }
 .hub { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; text-shadow: 0 .1rem .4rem #000; }
 
 /* ---- Résultat ---- */
