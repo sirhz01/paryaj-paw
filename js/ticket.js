@@ -59,11 +59,17 @@
       : '<div class="tno">Tour: ' + PP.roundNo(t.round) + '</div>' + (drawTimeOf(t) ? '<div class="tdraw">Tirage: ' + drawTimeOf(t) + '</div>' : '')}</div>
     <hr>`;
 
+  /* Roulette : le code de la mise (celui de l'écran TV) suit son nom, ex. « Cheval · 1S4 ». */
+  const withCode = (t, l) => {
+    const code = t.game === 'roulette' && l.key && PP.R ? PP.R.code(l.key) : '';
+    return code && !l.label.endsWith(' · ' + code) ? l.label + ' · ' + code : l.label;
+  };
+
   /* Ticket de mise. */
   PP.ticketHTML = function (t, copy) {
     const lines = t.lines.map((l) => `
       <div class="line">
-        <div class="kind">(${l.label})</div>
+        <div class="kind">(${withCode(t, l)})</div>
         ${picksHTML(l.picks)}
         ${row('Cotes:', l.odds.toFixed(2))}
         ${t.game === 'luckyx' ? row('Rang payé:', l.picks.length + ' à ' + PP.luckyxLast(l.picks.length)) : ''}

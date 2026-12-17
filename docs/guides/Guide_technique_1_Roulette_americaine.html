@@ -39,19 +39,20 @@ td,th{vertical-align:top}
 <tr><td>4</td><td>Après le début du tirage, la graine est publiée. Tout le monde peut vérifier : SHA-256(graine) = empreinte annoncée, et rejouer le calcul (POST /shop/verify {game, serverSeed, day, round}).</td></tr></table>
 
 <h2>4. Mises et clés de pari</h2>
+<p><b>Codes de l'écran TV</b> : chaque mise a un code court, affiché sur l'écran TV, que le joueur recopie et que la caisse saisit (champ « Code de l'écran TV ») : 17 (pari simple), 1S4 et 00S0 (cheval), S36 (street, par son plus grand numéro), T1 = 0-1-2 et T3 = 00-2-3 (trios), C33 (carré, par son plus grand numéro), SL3 (six lignes, par le haut de la 1re street : 1 à 6), B1 (top line), H1 à H3 (colonnes), D1 à D3 (douzaines), R, B, O, E, L, H (rouge, noir, impair, pair, 1-18, 19-36). Le code est aussi imprimé sur le ticket.</p>
 <p>Chaque mise est envoyée au serveur sous la forme d'une <b>clé</b> ; le serveur la valide (<i>rouletteKeyNumbers</i>) et énumère les numéros couverts. Une clé invalide (ex. <tt>n:37</tt>, <tt>st:2</tt>, <tt>col:4</tt>) est refusée.</p>
 <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
 <tr><th style="background:#14285f;color:#fff;text-align:left" width="34%">Type de mise</th><th style="background:#14285f;color:#fff;text-align:left" width="20%">Clé</th><th style="background:#14285f;color:#fff;text-align:left" width="12%">Cases couvertes</th><th style="background:#14285f;color:#fff;text-align:left" width="14%">Cote</th><th style="background:#14285f;color:#fff;text-align:left" width="20%">RTP de la mise</th></tr>
-<tr><td>Pari simple (numéro plein)</td><td><tt>n:17</tt></td><td>1</td><td>36 ×</td><td>94,74 %</td></tr>
-<tr><td>Cheval (2 numéros voisins)</td><td><tt>sp:1-4</tt></td><td>2</td><td>18 ×</td><td>94,74 %</td></tr>
-<tr><td>Street (3 numéros en ligne)</td><td><tt>st:19</tt></td><td>3</td><td>12 ×</td><td>94,74 %</td></tr>
-<tr><td>Trio du zéro : 0-1-2 ou 00-2-3</td><td><tt>st:0, st:00</tt></td><td>3</td><td>12 ×</td><td>94,74 %</td></tr>
-<tr><td>Carré (4 numéros)</td><td><tt>co:1</tt></td><td>4</td><td>9 ×</td><td>94,74 %</td></tr>
-<tr><td>Six lignes (6 numéros)</td><td><tt>six:31</tt></td><td>6</td><td>6 ×</td><td>94,74 %</td></tr>
-<tr><td>Colonne (12 numéros)</td><td><tt>col:2</tt></td><td>12</td><td>3 ×</td><td>94,74 %</td></tr>
-<tr><td>Douzaine (12 numéros)</td><td><tt>doz:3</tt></td><td>12</td><td>3 ×</td><td>94,74 %</td></tr>
-<tr><td>Chance simple : rouge, noir, pair, impair, manque 1-18, passe 19-36</td><td><tt>red, black, even, odd, low, high</tt></td><td>18</td><td>2 ×</td><td>94,74 %</td></tr>
-<tr><td>Top line (0, 00, 1, 2, 3)</td><td><tt>basket</tt></td><td>5</td><td>7,2 ×</td><td>94,74 %</td></tr></table>
+<tr><td>Pari simple (numéro plein)</td><td><tt>n:17</tt><br>code TV <b>17</b></td><td>1</td><td>36 ×</td><td>94,74 %</td></tr>
+<tr><td>Cheval (2 numéros voisins)</td><td><tt>sp:1-4</tt><br>code TV <b>1S4</b></td><td>2</td><td>18 ×</td><td>94,74 %</td></tr>
+<tr><td>Street (3 numéros en ligne)</td><td><tt>st:19</tt><br>code TV <b>S21</b></td><td>3</td><td>12 ×</td><td>94,74 %</td></tr>
+<tr><td>Trio du zéro : 0-1-2 ou 00-2-3</td><td><tt>st:0, st:00</tt><br>code TV <b>T1, T3</b></td><td>3</td><td>12 ×</td><td>94,74 %</td></tr>
+<tr><td>Carré (4 numéros)</td><td><tt>co:1</tt><br>code TV <b>C5</b></td><td>4</td><td>9 ×</td><td>94,74 %</td></tr>
+<tr><td>Six lignes (6 numéros)</td><td><tt>six:31</tt><br>code TV <b>SL33</b></td><td>6</td><td>6 ×</td><td>94,74 %</td></tr>
+<tr><td>Colonne (12 numéros)</td><td><tt>col:2</tt><br>code TV <b>H2</b></td><td>12</td><td>3 ×</td><td>94,74 %</td></tr>
+<tr><td>Douzaine (12 numéros)</td><td><tt>doz:3</tt><br>code TV <b>D3</b></td><td>12</td><td>3 ×</td><td>94,74 %</td></tr>
+<tr><td>Chance simple : rouge, noir, pair, impair, manque 1-18, passe 19-36</td><td><tt>red, black, even, odd, low, high</tt><br>code TV <b>R, B, E, O, L, H</b></td><td>18</td><td>2 ×</td><td>94,74 %</td></tr>
+<tr><td>Top line (0, 00, 1, 2, 3)</td><td><tt>basket</tt><br>code TV <b>B1</b></td><td>5</td><td>7 ×</td><td>92,11 %</td></tr></table>
 <h2>5. Calcul du gain</h2>
 <pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">gain (centimes) = arrondi( mise (centimes) × cote )   si le numéro tiré est couvert par la clé
 gain = 0                                                      sinon</pre>
@@ -59,11 +60,12 @@ gain = 0                                                      sinon</pre>
 <h2>6. RTP (retour au joueur)</h2>
 <p>RTP d'une mise = cote × (cases couvertes) / 38. Le RTP visé est un <b>réglage de l'administration</b> (actuellement 94,74 %) : les cotes sont alors calculées automatiquement par <i>rouletteOddsForRtp</i> :</p>
 <pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">cote = arrondi( RTP visé / 100 × 38 / cases couvertes , 2 décimales )</pre>
-<p>À 94,74 %, les cotes sont les <b>cotes internationales</b> de l'American Roulette : pari simple 36 (35 contre 1), cheval 18 (17 contre 1), street et trios 12 (11 contre 1), carré 9 (8 contre 1), six lignes 6 (5 contre 1), colonne et douzaine 3 (2 contre 1), chances simples 2 (1 contre 1). La boutique garde 5,26 % en moyenne (c'est l'effet des cases 0 et 00). Seule différence : le top line paie 7,2 au lieu de 7 (6 contre 1) dans les casinos, pour garder le même RTP sur toutes les mises.</p>
+<p>À 94,74 %, les cotes sont les <b>cotes internationales</b> de l'American Roulette : pari simple 36 (35 contre 1), cheval 18 (17 contre 1), street et trios 12 (11 contre 1), carré 9 (8 contre 1), six lignes 6 (5 contre 1), colonne et douzaine 3 (2 contre 1), chances simples 2 (1 contre 1). La boutique garde 5,26 % en moyenne (c'est l'effet des cases 0 et 00), 7,89 % sur le top line, qui paie 7 (6 contre 1) comme dans les casinos.</p>
 <h2>7. Écran TV</h2>
-<ul><li><b>Mises</b> : tapis à gauche, bandeau qui présente tour à tour chaque type de mise (nom, description, cote), roue à droite avec statistiques des 50 derniers tirages (nombre de sorties de chaque case et histogramme chaud/froid), compte à rebours au centre de la roue, « Latest results » (10 derniers numéros).</li>
+<ul><li><b>Mises</b> : tapis à gauche ; dessous, un bandeau passe en revue chaque mise précise avec son code et sa cote (« WAGER X »), toujours dans le même ordre : pari simple, colonnes, douzaines, chances simples, chevaux, streets, carrés, six lignes, trios, top line ; le top line B1 finit avec les mises (environ 3 s par mise, exemples différents à chaque tour, les mêmes sur tous les écrans). Les cases de la mise sont éclairées sur le tapis. Roue à droite avec statistiques des 50 derniers tirages, compte à rebours, « Latest results ».</li>
+<li><b>Écran du logo</b> « AMERICAN ROULETTE » pendant 3,5 s à l'ouverture du tirage, puis entre la fin du résultat et les mises suivantes.</li>
 <li><b>Tirage</b> : la roue vient au centre et tourne pendant tout le tirage ; la bille tombe dans la case environ 4 secondes avant la fin.</li>
-<li><b>Résultat</b> : « ROUND COMPLETED », numéro gagnant, mises gagnantes éclairées sur le tapis.</li></ul>
+<li><b>Résultat</b> : fond sombre, « ROUND COMPLETED », numéro gagnant ; à droite « WINNING BETS / TABLE BETTING » : le tapis entier, mises gagnantes en surbrillance.</li></ul>
 <h2>Où est le code</h2><table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
 <tr><th style="background:#14285f;color:#fff;text-align:left" width="40%">Sujet</th><th style="background:#14285f;color:#fff;text-align:left" width="60%">Fichier</th></tr>
 <tr><td>Cotes, clés de pari, gains, RTP</td><td>backend/src/shop/games.ts</td></tr>

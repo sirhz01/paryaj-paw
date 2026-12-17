@@ -7,7 +7,7 @@
     rouletteLine(key, stake) {
       const k = key.split(':')[0], odds = R.odds(key);
       const picks = ['n', 'sp', 'st', 'co', 'six', 'basket'].includes(k) ? R.keyNumbers(key) : [R.label(key).toUpperCase()];
-      return { key, label: R.label(key), picks, odds, stake, possible: stake * odds };
+      return { key, label: R.label(key) + ' · ' + R.code(key), picks, odds, stake, possible: stake * odds };
     },
 
     /* Ligne pour Keno / Lucky Six / Lucky X (une seule combinaison de numéros). */

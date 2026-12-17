@@ -30,6 +30,7 @@
   <header id="topbar"></header>
   <main class="stage" id="stage" data-phase="bet">
     <section class="table-wrap" id="tableWrap">
+      <div class="win-title"><span>WINNING BETS</span>TABLE BETTING</div>
       <div id="table"></div>
       <div class="info" id="info">
         <div class="grp" id="infoGrp"></div>
@@ -53,6 +54,15 @@
     <footer class="latest" id="latest"></footer>
     <div class="fs-hint">F = plein écran</div>
   </main>
+  <!-- Écran du logo entre les phases (ouverture du tirage, fin du tour), comme sur l'écran de référence. -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="emblem">
+      <svg viewBox="-50 -50 100 100"><circle r="44" fill="none" stroke="currentColor" stroke-width="6"/><circle r="30" fill="none" stroke="currentColor" stroke-width="3"/>
+        <g stroke="currentColor" stroke-width="3"><path d="M0 -30V-44M0 30V44M-30 0H-44M30 0H44M-21 -21L-31 -31M21 21L31 31M-21 21L-31 31M21 -21L31 -31"/></g>
+        <circle r="9" fill="currentColor"/><circle cx="0" cy="-37" r="4.5" fill="currentColor"/></svg>
+      <b>AMERICAN<br>ROULETTE</b>
+    </div>
+  </div>
   <script src="js/config.js"></script>
   <script src="js/roulette-core.js"></script>
   <script src="js/common.js"></script>

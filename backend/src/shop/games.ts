@@ -85,12 +85,23 @@ const POCKETS = 38;
  * Le tirage reste équiprobable (1/38 par case) ; seul ce que le jeu paie change, comme dans toute loterie réglementée.
  */
 export function rouletteOddsForRtp(targetRtpPercent: number): Record<string, number> {
+  if (targetRtpPercent === INTERNATIONAL_ROULETTE_RTP) return { ...INTERNATIONAL_ROULETTE_ODDS };
   const odds: Record<string, number> = {};
   for (const [kind, covered] of Object.entries(ROULETTE_COVERED)) {
     odds[kind] = Math.round(((targetRtpPercent / 100) * POCKETS / covered) * 100) / 100;
   }
   return odds;
 }
+
+/**
+ * RTP visé qui donne les cotes internationales de l'American Roulette (36 / 38) : numéro plein 36 (35 contre 1), cheval 18,
+ * street et trios 12, carré 9, six lignes 6, colonne et douzaine 3, chances simples 2, et top line 7 (6 contre 1, RTP 92,11 %)
+ * comme sur les tables des casinos et l'écran de référence (« B1 WAGER X 7,00 »).
+ */
+export const INTERNATIONAL_ROULETTE_RTP = 94.74;
+export const INTERNATIONAL_ROULETTE_ODDS: Readonly<Record<string, number>> = {
+  n: 36, sp: 18, st: 12, co: 9, six: 6, col: 3, doz: 3, red: 2, black: 2, even: 2, odd: 2, low: 2, high: 2, basket: 7,
+};
 
 /** Cotes d'avant la configuration par RTP visé (versions de réglages sans table roulette) : elles restent valables pour ces versions. */
 export const DEFAULT_ROULETTE_ODDS: Record<string, number> = {
@@ -191,7 +202,7 @@ export function rouletteLine(
   const kind = key.split(':')[0];
   const value = key.split(':')[1];
   const label =
-    kind === 'col' ? `Colonne ${value}` : kind === 'doz' ? `Douzaine ${value}` : ROULETTE_LABELS[kind];
+    kind === 'col' ? `Colonne ${value}` : kind === 'doz' ? `Douzaine ${value}` : kind === 'st' && (value === '0' || value === '00') ? 'Trio' : ROULETTE_LABELS[kind];
   const picks = ['n', 'sp', 'st', 'co', 'six', 'basket'].includes(kind) ? numbers : [label.toUpperCase()];
   return newLine({ key, label, picks, odds: odds[kind] ?? DEFAULT_ROULETTE_ODDS[kind], stakeCents });
 }

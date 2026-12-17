@@ -56,12 +56,51 @@
   };
 
   /* Cote totale (mise comprise), comme sur les tickets de la boutique. */
-  R.odds = (key) => { const k = key.split(':')[0], set = PP.ROULETTE_ODDS; return set && set[k] !== undefined ? set[k] : ({ n: 36, sp: 18, st: 12, co: 9, six: 6, col: 3, doz: 3, red: 2, black: 2, even: 2, odd: 2, low: 2, high: 2, basket: 7.2 })[k]; };
+  R.odds = (key) => { const k = key.split(':')[0], set = PP.ROULETTE_ODDS; return set && set[k] !== undefined ? set[k] : ({ n: 36, sp: 18, st: 12, co: 9, six: 6, col: 3, doz: 3, red: 2, black: 2, even: 2, odd: 2, low: 2, high: 2, basket: 7 })[k]; };
 
   R.label = function (key) {
     const [k, v] = key.split(':');
+    if (k === 'st' && (v === '0' || v === '00')) return 'Trio';
     return ({ n: 'Pari simple', sp: 'Cheval', st: 'Street', co: 'Carré', six: 'Six lignes', col: 'Colonne ' + v, doz: 'Douzaine ' + v,
       red: 'Rouge', black: 'Noir', even: 'Pair', odd: 'Impair', low: 'Manque 1-18', high: 'Passe 19-36', basket: 'Top line' })[k];
+  };
+
+  /* Codes des mises, ceux de l'écran TV de référence : le joueur les recopie, la caisse les saisit.
+     17 (pari simple) · 1S4 et 00S0 (cheval) · S36 (street : plus grand numéro) · T1 = 0-1-2, T3 = 00-2-3 (trios) ·
+     C33 (carré : plus grand numéro) · SL3 (six lignes : 3 = haut de la 1re street, donc 1 à 6) · B1 (top line) ·
+     H1-H3 (colonnes) · D1-D3 (douzaines) · R B O E L H (rouge, noir, impair, pair, 1-18, 19-36). */
+  const EVEN_CODES = { red: 'R', black: 'B', odd: 'O', even: 'E', low: 'L', high: 'H' };
+  R.code = function (key) {
+    const [k, v] = key.split(':'), x = +v;
+    switch (k) {
+      case 'n': return v;
+      case 'sp': { const [a, b] = v.split('-'); return b === '00' ? '00S' + a : a + 'S' + b; }
+      case 'st': return v === '0' ? 'T1' : v === '00' ? 'T3' : 'S' + (x + 2);
+      case 'co': return 'C' + (x + 4);
+      case 'six': return 'SL' + (x + 2);
+      case 'col': return 'H' + v;
+      case 'doz': return 'D' + v;
+      case 'basket': return 'B1';
+    }
+    return EVEN_CODES[k] || key;
+  };
+  /* Code saisi (majuscules ou minuscules, espaces ignorés) → clé de mise, ou null s'il n'existe pas sur le tapis. */
+  R.fromCode = function (code) {
+    const c = String(code).toUpperCase().replace(/\s+/g, '');
+    const valid = (key) => (key && R.keyNumbers(key).length ? key : null);
+    const num = (t) => (t === '0' || t === '00' || (/^[1-9]\d?$/.test(t) && +t <= 36) ? t : null);
+    let m;
+    if (num(c)) return 'n:' + c;
+    if ((m = /^(00|\d{1,2})S(00|\d{1,2})$/.exec(c)) && num(m[1]) && num(m[2])) return R.splitKey(m[1], m[2]);
+    if (c === 'T1') return 'st:0';
+    if (c === 'T3') return 'st:00';
+    if (c === 'B1') return PP.TOP_LINE === false ? null : 'basket';
+    if ((m = /^S(\d{1,2})$/.exec(c))) return +m[1] % 3 === 0 && +m[1] >= 3 && +m[1] <= 36 ? 'st:' + (+m[1] - 2) : null;
+    if ((m = /^SL(\d{1,2})$/.exec(c))) return +m[1] % 3 === 0 && +m[1] >= 3 && +m[1] <= 33 ? 'six:' + (+m[1] - 2) : null;
+    if ((m = /^C(\d{1,2})$/.exec(c))) return valid('co:' + (+m[1] - 4));
+    if ((m = /^([HD])([123])$/.exec(c))) return (m[1] === 'H' ? 'col:' : 'doz:') + m[2];
+    const even = Object.keys(EVEN_CODES).find((k) => EVEN_CODES[k] === c);
+    return even || null;
   };
 
   R.winKeys = function (n) {

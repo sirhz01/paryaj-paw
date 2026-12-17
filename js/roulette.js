@@ -11,28 +11,67 @@ PP.ready.then(function () {
   const wheel = R.buildWheel($('wheel'));
   const th = wheel.step;
 
-  const INFOS = [
-    { grp: 'INSIDE BETTINGS', name: 'STRAIGHT UP', code: 'S1', desc: 'Pick any single number', x: 36, keys: ['n:17'] },
-    { grp: 'INSIDE BETTINGS', name: 'STREET', code: 'T1', desc: 'Pick 3 numbers in a vertical line', x: 12, keys: ['st:19'] },
-    { grp: 'INSIDE BETTINGS', name: 'SIX LINE', code: 'SL', desc: 'Pick 2 vertical lines', x: 6, keys: ['six:31'] },
-    { grp: 'INSIDE BETTINGS', name: 'BASKET', code: 'B1', desc: 'Pick zero, double zero, 1, 2 and 3', x: 7, odds: 'basket', keys: ['n:0', 'n:00', 'n:1', 'n:2', 'n:3'] },
-    { grp: 'OUTSIDE BETTINGS', name: 'COLUMN', code: 'H2', desc: 'Pick all numbers in second horizontal line', x: 3, keys: ['col:2'] },
-    { grp: 'OUTSIDE BETTINGS', name: 'DOZEN', code: 'D3', desc: 'Pick the third group of 12 numbers', x: 3, keys: ['doz:3'] },
-    { grp: 'OUTSIDE BETTINGS', name: 'RED / BLACK', code: 'RB', desc: 'Pick the colour of the winning number', x: 2, keys: ['red', 'black'] },
-    { grp: 'OUTSIDE BETTINGS', name: 'ODD / EVEN', code: 'OE', desc: 'Pick odd or even', x: 2, keys: ['odd', 'even'] },
-    { grp: 'OUTSIDE BETTINGS', name: 'LOW / HIGH', code: 'LH', desc: 'Pick 1-18 or 19-36', x: 2, keys: ['low', 'high'] },
-  ].filter((f) => f.odds !== 'basket' || PP.TOP_LINE !== false);
-  for (const f of INFOS) f.x = R.odds(f.odds || f.keys[0]) || f.x;   // cotes en vigueur (réglées dans l'administration)
+  /* Bandeau des mises, comme sur l'écran de référence : il passe en revue chaque mise précise avec son code (celui que le
+     joueur recopie et que la caisse saisit) et sa cote, toujours dans le même ordre : pari simple, colonnes, douzaines,
+     chances simples, chevaux, streets, carrés, six lignes, trios, top line. Le dernier (B1) finit avec les mises.
+     Environ 3 s par mise ; les exemples (numéros, chevaux…) changent à chaque tour, les mêmes sur tous les écrans. */
+  const ORD = ['FIRST', 'SECOND', 'THIRD'];
+  const SAMPLED = {
+    n: { grp: 'INSIDE BETTINGS', name: 'STRAIGHT UP', desc: 'PICK ANY NUMBER ON THE TABLE', pool: R.ORDER.map((n) => 'n:' + n) },
+    sp: { grp: 'INSIDE BETTINGS', name: 'SPLIT', desc: 'PICK 2 ADJACENT NUMBERS', pool: [...R.SPLITS].map((v) => 'sp:' + v) },
+    st: { grp: 'INSIDE BETTINGS', name: 'STREET', desc: 'PICK 3 NUMBERS IN A VERTICAL LINE', pool: Array.from({ length: 12 }, (_, i) => 'st:' + (3 * i + 1)) },
+    co: { grp: 'INSIDE BETTINGS', name: 'CORNER', desc: 'PICK 4 NUMBERS IN A SQUARE', pool: Array.from({ length: 32 }, (_, i) => i + 1).filter((x) => x % 3).map((x) => 'co:' + x) },
+    six: { grp: 'INSIDE BETTINGS', name: 'DOUBLE STREET', desc: 'PICK 2 VERTICAL LINES', pool: Array.from({ length: 11 }, (_, i) => 'six:' + (3 * i + 1)) },
+  };
+  const FIXED = [
+    ...[1, 2, 3].map((i) => ({ grp: 'OUTSIDE BETTINGS', name: 'COLUMN', desc: `PICK ALL NUMBERS IN ${ORD[i - 1]} HORIZONTAL LINE`, key: 'col:' + i })),
+    ...[1, 2, 3].map((i) => ({ grp: 'OUTSIDE BETTINGS', name: 'DOZEN', desc: `PICK ${ORD[i - 1]} DOZEN (12 NUMBERS)`, key: 'doz:' + i })),
+    { grp: 'OUTSIDE BETTINGS', name: 'ODD', desc: 'PICK ALL ODD NUMBERS', key: 'odd' },
+    { grp: 'OUTSIDE BETTINGS', name: 'EVEN', desc: 'PICK ALL EVEN NUMBERS', key: 'even' },
+    { grp: 'OUTSIDE BETTINGS', name: 'RED', desc: 'PICK ALL RED NUMBERS', key: 'red' },
+    { grp: 'OUTSIDE BETTINGS', name: 'BLACK', desc: 'PICK ALL BLACK NUMBERS', key: 'black' },
+    { grp: 'OUTSIDE BETTINGS', name: 'LOW', desc: 'PICK NUMBERS FROM 1 TO 18', key: 'low' },
+    { grp: 'OUTSIDE BETTINGS', name: 'HIGH', desc: 'PICK NUMBERS FROM 19 TO 36', key: 'high' },
+  ];
+  const TAIL = [
+    { grp: 'INSIDE BETTINGS', name: 'TRIO', desc: 'PICK 0, 1 AND 2 WITH ZERO', key: 'st:0' },
+    { grp: 'INSIDE BETTINGS', name: 'TRIO', desc: 'PICK 00, 2 AND 3 WITH DOUBLE ZERO', key: 'st:00' },
+    ...(PP.TOP_LINE !== false ? [{ grp: 'INSIDE BETTINGS', name: 'BASKET', desc: 'PICK ZERO, DOUBLE ZERO, 1, 2 AND 3', key: 'basket' }] : []),
+  ];
+  /* Tirage pseudo-aléatoire initialisé par le numéro du tour : tous les écrans montrent les mêmes exemples. */
+  function rng(seedText) {
+    let h = 2166136261;
+    for (const ch of seedText) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  }
+  function pick(pool, k, rand) {
+    const a = pool.slice();
+    for (let i = 0; i < k && i < a.length; i++) { const j = i + Math.floor(rand() * (a.length - i)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a.slice(0, k).sort((x, y) => R.keyNumbers(x).map(Number)[0] - R.keyNumbers(y).map(Number)[0] || x.length - y.length);
+  }
+  let seq = [], seqFor = '';
+  function sequence(s) {
+    const id = s.day + ':' + s.round + ':' + s.dur;
+    if (id === seqFor) return seq;
+    const rand = rng(id), total = Math.max(FIXED.length + TAIL.length + 5, Math.floor(s.dur / 3));
+    const kinds = ['n', 'sp', 'st', 'co', 'six'], count = {};
+    kinds.forEach((k, i) => { count[k] = Math.floor((total - FIXED.length - TAIL.length) / 5) + (i < (total - FIXED.length - TAIL.length) % 5 ? 1 : 0); });
+    const sampled = (k) => pick(SAMPLED[k].pool, count[k], rand).map((key) => ({ ...SAMPLED[k], key }));
+    seq = [...sampled('n'), ...FIXED, ...sampled('sp'), ...sampled('st'), ...sampled('co'), ...sampled('six'), ...TAIL];
+    seqFor = id;
+    return seq;
+  }
+  const money2 = (x) => x.toFixed(2).replace('.', ',');
   let infoIdx = -1, cur = '';
-  function showInfo(i) {
+  function showInfo(f, i) {
     if (i === infoIdx) return;
     infoIdx = i;
-    const f = INFOS[i];
-    $('infoGrp').textContent = f.grp; $('infoName').textContent = f.name; $('infoCode').textContent = f.x.toFixed(2).replace('.', ',');
-    $('infoDesc').textContent = f.desc; $('infoWager').textContent = 'X WAGER';
+    $('infoGrp').textContent = f.grp; $('infoName').textContent = f.name; $('infoCode').textContent = R.code(f.key);
+    $('infoDesc').textContent = f.desc; $('infoWager').textContent = 'WAGER X ' + money2(R.odds(f.key));
     $('info').classList.add('on');   // la barre n'apparaît qu'une fois remplie : plus de barre vide au démarrage
     tableEl.classList.add('focus');
-    const cells = new Set(f.keys.flatMap((k) => /^(st|six):/.test(k) ? R.keyNumbers(k).map((n) => 'n:' + n) : [k]));
+    const k = f.key.split(':')[0];
+    const cells = new Set(['n', 'sp', 'st', 'co', 'six', 'basket'].includes(k) ? R.keyNumbers(f.key).map((n) => 'n:' + n) : [f.key]);
     tableEl.querySelectorAll('.rc').forEach((c) => c.classList.toggle('hl', cells.has(c.dataset.key)));
   }
   function clearFocus() { infoIdx = -1; tableEl.classList.remove('focus'); tableEl.querySelectorAll('.rc').forEach((c) => c.classList.remove('hl', 'win')); }
@@ -94,7 +133,7 @@ PP.ready.then(function () {
     if (s.phase === 'result') {
       if (first) settle(res.n); else wheel.ballDot.classList.add('in');
       const keys = new Set(R.winKeys(res.n));
-      tableEl.classList.add('focus');
+      tableEl.classList.remove('focus');   // résultat : toute la table reste visible, les mises gagnantes ressortent
       tableEl.querySelectorAll('.rc').forEach((c) => { const w = keys.has(c.dataset.key); c.classList.toggle('win', w); c.classList.toggle('hl', w); });
       const num = $('resNum'); num.textContent = res.n; num.className = 'num ' + R.color(res.n);
     }
@@ -113,7 +152,9 @@ PP.ready.then(function () {
       setTop(s);
       /* Compte à rebours des mises : au-dessus de la roue, puis dans son cœur pendant les 20 dernières secondes. */
       const inside = s.phase === 'bet' && s.left <= 20, above = s.phase === 'bet' && s.left > 20;
-      if (s.phase === 'bet') showInfo(Math.floor(s.t / 3) % INFOS.length);
+      if (s.phase === 'bet') { const list = sequence(s); const i = Math.min(list.length - 1, Math.floor(s.t / (s.dur / list.length))); showInfo(list[i], s.day + ':' + s.round + ':' + i); }
+      /* Écran du logo, comme sur l'écran de référence : à l'ouverture du tirage, puis entre la fin du résultat et les mises suivantes. */
+      $('splash').classList.toggle('on', (s.phase === 'draw' && s.t < 3.5) || (s.phase === 'result' && s.left < 1.4) || (s.phase === 'bet' && s.t < 0.8));
       hub.textContent = inside ? PP.clock(s.left) : '';
       hub.classList.toggle('on', inside);
       clock.textContent = above ? PP.clock(s.left) : '';

@@ -159,6 +159,17 @@ PP.ready.then(function () {
     renderSlip();
   }
 
+  /* Code recopié de l'écran TV (17, 1S4, S36, C33, SL18, T1, T3, B1, H1-H3, D1-D3, R, B, O, E, L, H) : la mise est ajoutée au ticket. */
+  $('codeForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = $('codeIn').value.trim(), key = R.fromCode(code);
+    if (!code) return;
+    if (!key) return flash(`Code « ${code.toUpperCase()} » inconnu. Exemples : 17, 1S4, S36, C33, SL18, T1, B1, H2, D1, R.`, true);
+    addKey(key);
+    flash(`${R.label(key)} ${R.code(key)} ajouté.`);
+    $('codeIn').value = '';
+  });
+
   function onRouletteCell(key) {
     const m = mode();
     const isNum = key.startsWith('n:');

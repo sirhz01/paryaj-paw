@@ -298,16 +298,26 @@ describe('RTP', () => {
 describe('RTP roulette configurable', () => {
   it('cotes = RTP × 38 / cases couvertes', () => {
     expect(rouletteOddsForRtp(92)).toMatchObject({ n: 34.96, sp: 17.48, st: 11.65, co: 8.74, six: 5.83, col: 2.91, red: 1.94, basket: 6.99 });
-    // 94,74 % : cotes internationales exactes (35 contre 1, 17 contre 1…), celles de la migration 035.
-    expect(rouletteOddsForRtp(94.74)).toEqual({ n: 36, sp: 18, st: 12, co: 9, six: 6, col: 3, doz: 3, red: 2, black: 2, even: 2, odd: 2, low: 2, high: 2, basket: 7.2 });
+    // 94,74 % : cotes internationales exactes (35 contre 1, 17 contre 1… top line 6 contre 1), migrations 035 et 036.
+    expect(rouletteOddsForRtp(94.74)).toEqual({ n: 36, sp: 18, st: 12, co: 9, six: 6, col: 3, doz: 3, red: 2, black: 2, even: 2, odd: 2, low: 2, high: 2, basket: 7 });
     expect(rouletteOddsForRtp(94.7)).toMatchObject({ n: 35.99, sp: 17.99 });   // l'erreur corrigée par la migration 035
   });
 
   it('le RTP calculé suit la cible (à l arrondi près) pour chaque type de mise', () => {
     for (const target of [60, 80, 92, 94.74]) {
       const paytables = { ...PAYTABLES, roulette: { targetRtp: target, odds: rouletteOddsForRtp(target) } };
-      for (const r of rtpReport(paytables, true).filter((x) => x.game === 'roulette')) expect(Math.abs(r.rtpPercent - target)).toBeLessThan(0.6);
+      for (const r of rtpReport(paytables, true).filter((x) => x.game === 'roulette')) {
+        // Seule exception : à 94,74 % (cotes internationales), le top line paie 7 comme dans les casinos, soit 92,11 %.
+        if (target === 94.74 && r.line === 'top line') expect(r.rtpPercent).toBeCloseTo(92.11, 2);
+        else expect(Math.abs(r.rtpPercent - target)).toBeLessThan(0.6);
+      }
     }
+  });
+
+  it('trios 0-1-2 et 00-2-3 : libellé « Trio », payés comme une street', () => {
+    expect(rouletteLine('st:0', 1000, true, rouletteOddsForRtp(94.74))).toMatchObject({ label: 'Trio', picks: ['0', '1', '2'], odds: 12 });
+    expect(rouletteLine('st:00', 1000, true, rouletteOddsForRtp(94.74))).toMatchObject({ label: 'Trio', picks: ['00', '2', '3'], odds: 12 });
+    expect(rouletteLine('st:1', 1000, true)!.label).toBe('Street');
   });
 
   it('une ligne ticket utilise la table fournie, sinon les cotes par défaut', () => {
