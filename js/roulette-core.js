@@ -205,7 +205,7 @@
       ['RED', (n) => R.color(n) === 'red', '#b3201c'], ['BLACK', (n) => R.color(n) === 'black', '#15181b'],
       ['ODD', (n) => +n >= 1 && +n % 2 === 1, '#1d4a36'], ['EVEN', (n) => +n >= 1 && +n % 2 === 0, '#1d4a36'],
     ];
-    const R0 = 19, R1 = 50;   // barres : du disque central (R0) jusqu'à l'anneau des chiffres (R1)
+    const R0 = 25, R1 = 50;   // barres : du disque central (R0, il reçoit le compte à rebours des 20 dernières secondes) jusqu'à l'anneau des chiffres (R1)
     const setStats = (counts, draws = 0) => {
       statsG.innerHTML = ''; ringG.innerHTML = '';
       const vals = R.ORDER.map((n) => counts[n] || 0), max = Math.max(...vals), min = Math.min(...vals);
