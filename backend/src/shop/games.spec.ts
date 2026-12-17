@@ -298,7 +298,9 @@ describe('RTP', () => {
 describe('RTP roulette configurable', () => {
   it('cotes = RTP × 38 / cases couvertes', () => {
     expect(rouletteOddsForRtp(92)).toMatchObject({ n: 34.96, sp: 17.48, st: 11.65, co: 8.74, six: 5.83, col: 2.91, red: 1.94, basket: 6.99 });
-    expect(rouletteOddsForRtp(94.74).n).toBeCloseTo(36, 1);
+    // 94,74 % : cotes internationales exactes (35 contre 1, 17 contre 1…), celles de la migration 035.
+    expect(rouletteOddsForRtp(94.74)).toEqual({ n: 36, sp: 18, st: 12, co: 9, six: 6, col: 3, doz: 3, red: 2, black: 2, even: 2, odd: 2, low: 2, high: 2, basket: 7.2 });
+    expect(rouletteOddsForRtp(94.7)).toMatchObject({ n: 35.99, sp: 17.99 });   // l'erreur corrigée par la migration 035
   });
 
   it('le RTP calculé suit la cible (à l arrondi près) pour chaque type de mise', () => {
