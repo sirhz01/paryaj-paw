@@ -41,8 +41,6 @@ Les autres variables sont décrites dans [backend/.env.example](../backend/.env.
 - Page ou API en panne : `railway logs --service <service>` ou le tableau de bord Railway.
 - Revenir en arrière : dans Railway, menu du déploiement précédent → **Rollback**. Les migrations déjà appliquées restent en place.
 
-Vercel n'est plus utilisé. [vercel.json](../vercel.json) ne sert qu'à lui interdire de déployer ce dépôt tant que l'ancien compte reste relié à GitHub.
-
 [neon-to-railway.sh](neon-to-railway.sh) sert seulement si l'ancienne base Neon doit un jour être récupérée : il la copie dans une base séparée, sans toucher à la production.
 
 ## VPS (non utilisé)
