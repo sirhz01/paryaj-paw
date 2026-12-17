@@ -11,6 +11,8 @@ API NestJS + PostgreSQL pour le web, l'Android, l'application desktop et l'appli
 
 Tout le calcul (tirage, gains, solde) se fait ici ; les clients n'affichent que le résultat.
 
+En production, ce serveur tourne sur Railway et sert aussi les pages de la boutique : voir [deploy/README.md](../deploy/README.md). Les routes `/shop` et `/admin/shop` sont celles de la boutique ; les comptes joueurs, le portefeuille et les points de vente (`/agent`) existent dans l'API, mais aucune page publiée ne les utilise.
+
 ## Démarrer en local
 
 Prérequis : Node.js 22 ou plus, PostgreSQL 14 ou plus.
@@ -47,7 +49,7 @@ En développement, les codes SMS s'affichent dans la console et le fournisseur d
 ## Tests et simulation
 
 ```bash
-npm test                                   # 153 tests, dont le parcours complet sur un PostgreSQL en mémoire
+npm test                                   # dont le parcours complet sur un PostgreSQL en mémoire
 npm run build
 npm run simulate:keno -- --rounds 10000000
 npm run simulate:roulette -- --spins 10000000
@@ -70,7 +72,8 @@ Les simulations mesurent le RTP de chaque pari et l'uniformité des numéros (kh
 | Gros gains | Au-dessus de `reviewThresholdCents`, un gain de ticket attend la validation de la finance avant d'être crédité |
 | Points de vente | Chaque agent a un crédit de vente (« float ») avec son journal append-only : il baisse quand l'agent encaisse du liquide (ticket vendu, dépôt d'un joueur) et monte quand il en décaisse (gain payé, retrait) ou touche une commission. La finance le recharge quand l'agent verse son liquide ; une limite de crédit autorise un solde négatif |
 | Commissions | En points de base, fixées par agent. Ventes : sur chaque mise réellement jouée, versée au règlement du tirage (rien sur une mise remboursée), au taux du jour de la vente. Dépôts : versée au moment du dépôt |
-| Paramètres | Versionnés par jeu ; un ticket est réglé avec la version en vigueur à son achat. RTP de chaque pari exigé entre 90 et 95 % (Keno, Lucky Six, Lucky 10) |
+| Paramètres | Versionnés par jeu ; un ticket est réglé avec la version en vigueur à son achat. RTP de chaque pari exigé entre 90 et 95 % pour les jeux en ligne (Keno, Lucky Six, Lucky 10). Les jeux de la boutique ont leurs propres barèmes, refusés au-dessus de 100 % |
+| Connexion du personnel | 5 essais par minute et par compte, 30 par minute et par adresse Internet, blocage de 15 minutes après 10 échecs. Au-delà : 429 `TOO_MANY_REQUESTS` avec `retryAfterSeconds` |
 | Jeu responsable | Compte bloqué, auto-exclusion et limite de perte du jour vérifiés avant chaque mise, tous jeux confondus |
 | Back-office | Comptes séparés, mot de passe + TOTP, rôles `super_admin`, `finance`, `support`, `auditor`, journal d'audit |
 | Direct | Server-Sent Events sur `/draws/stream` (résultats, annulations) pour l'écran TV et le lobby |

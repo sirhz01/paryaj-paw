@@ -9,27 +9,28 @@ h3{font-size:12pt;color:#c8201d}
 td,th{vertical-align:top}
 </style></head><body>
 <p style="color:#c8201d;font-weight:bold;letter-spacing:2px">PARYAJ PAW · GUIDE TECHNIQUE</p>
-<h1>Lucky X (Lucky 10)</h1><p class="sub">36 boules sur 50, tous les numéros doivent sortir — règles, tirage, gains et RTP</p>
-<p class="sub">Version du 4 novembre 2026 · valeurs lues sur la configuration en ligne (réglages version 23).</p>
+<h1>Lucky X (Lucky 10)</h1><p class="sub">36 boules sur 50, gain selon le rang de la dernière boule — règles, tirage, gains et RTP</p>
+<p class="sub">Version du 17 décembre 2026 · valeurs lues ce jour sur la configuration en ligne (paryajpaw.online).</p>
 
 <h2>1. Présentation</h2>
-<p>Lucky X (aussi appelé « Lucky 10 ») : grille de <b>50 numéros</b>. Le joueur choisit de <b>1 à 10 numéros</b> ; le serveur tire <b>36 boules</b>. Pour gagner, <b>tous</b> les numéros choisis doivent faire partie des 36 boules tirées. Plus le joueur choisit de numéros, plus la cote est grande (et plus c'est difficile).</p>
+<p>Lucky X (aussi appelé « Lucky 10 ») : grille de <b>50 numéros</b>. Le joueur choisit de <b>1 à 10 numéros</b> ; le serveur tire <b>36 boules</b>. Pour gagner, <b>tous</b> les numéros choisis doivent sortir, et <b>assez tôt</b> : le gain dépend du rang de la boule qui complète la sélection. <b>Plus elle sort tôt, plus le gain est grand</b> ; après un certain rang, la ligne ne paie plus.</p>
 <h2>2. Paramètres et temps</h2>
 <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
 <tr><th style="background:#14285f;color:#fff;text-align:left" width="38%">Paramètre</th><th style="background:#14285f;color:#fff;text-align:left" width="62%">Valeur</th></tr>
 <tr><td>Grille</td><td>1 à 50</td></tr>
-<tr><td>Boules tirées</td><td>36 (l'ordre de sortie est aléatoire ; il n'a pas d'effet sur le gain)</td></tr>
+<tr><td>Boules tirées</td><td>36, une à une (l'ordre de sortie compte pour le gain)</td></tr>
 <tr><td>Numéros choisis par le joueur</td><td>1 à 10</td></tr></table>
 <br><table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
 <tr><th style="background:#14285f;color:#fff;text-align:left" width="38%">Paramètre</th><th style="background:#14285f;color:#fff;text-align:left" width="62%">Valeur</th></tr>
-<tr><td>Durée de la phase de mises</td><td>80 s</td></tr>
-<tr><td>Durée du tirage (animation à l'écran TV)</td><td>80 s</td></tr>
+<tr><td>Durée de la phase de mises</td><td>120 s</td></tr>
+<tr><td>Durée du tirage (animation à l'écran TV)</td><td>108 s</td></tr>
 <tr><td>Durée de l'écran de résultat</td><td>10 s</td></tr>
-<tr><td>Durée d'un tour</td><td>170 s (2,83 min)</td></tr>
-<tr><td>Tours par jour (jour d'Haïti, 00:00 à 24:00)</td><td>508</td></tr></table>
+<tr><td>Durée d'un tour</td><td>238 s (3,97 min)</td></tr>
+<tr><td>Tours par jour (jour d'Haïti, 00:00 à 24:00)</td><td>363</td></tr></table>
 <p>Les durées se règlent dans l'administration (« Temps de chaque jeu »). Un changement s'applique à partir du prochain minuit, heure d'Haïti, pour garder cohérents les numéros de tours et les tickets déjà vendus. Le numéro de tour affiché revient à 1 après 1000.</p>
+<p><b>Ce jeu ne tourne que si un caissier est connecté.</b> Sans caissier, l'écran TV reste en pause et aucun tour n'est tiré ; le jeu reprend dès qu'un caissier se connecte. La roulette et le Lucky Six, eux, tournent en permanence.</p>
 <h2>3. Tirage</h2>
-<p>Fisher-Yates partiel sur 50 numéros ; les 36 premières positions forment le tirage, dans un ordre aléatoire.</p>
+<p>Fisher-Yates partiel sur 50 numéros ; les 36 premières positions forment le tirage, <b>dans l'ordre de sortie</b> (l'ordre compte pour le gain).</p>
 <h2>Tirage vérifiable (provably fair)</h2>
 <p>Chaque tour est créé <b>avant</b> la fermeture des mises, avec une graine secrète et son empreinte publique. Le résultat est fixé à ce moment-là : personne (ni la boutique) ne peut le changer ensuite.</p>
 <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
@@ -40,33 +41,34 @@ td,th{vertical-align:top}
 <tr><td>4</td><td>Après le début du tirage, la graine est publiée. Tout le monde peut vérifier : SHA-256(graine) = empreinte annoncée, et rejouer le calcul (POST /shop/verify {game, serverSeed, day, round}).</td></tr></table>
 
 <h2>4. Calcul du gain</h2>
-<pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">Si le joueur a choisi 1 numéro :
-    gain = arrondi( mise × single )     si ce numéro est parmi les 36 boules, sinon 0
-Si le joueur a choisi N numéros (2 à 10) :
-    gain = arrondi( mise × tiers[N] )   si les N numéros sont TOUS parmi les 36 boules, sinon 0</pre>
-<p>Exemple (mise 100 HTG) : 3 numéros choisis, tous tirés → 252 HTG. Un seul des 3 absent → 0. 1 numéro choisi et tiré → 127 HTG.</p>
-<h2>5. Tableau des gains en vigueur</h2>
+<pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">N = nombre de numéros choisis (1 à 10)
+R = rang (1 à 36) de la boule qui complète les N numéros du joueur
+Si les N numéros sont sortis et que le rang R est payé :
+    gain = arrondi( mise × barème[N][ R − N ] )
+Sinon (un numéro absent, ou dernière boule sortie trop tard) : gain = 0</pre>
+<p>Exemple (mise 100 HTG, 3 numéros choisis) : complets à la boule n° 3 → 20 000 HTG ; à la n° 10 → 2 000 HTG ; à la n° 25 → 100 HTG ; à la n° 26 ou après → 0.</p>
+<h2>5. Barème des gains en vigueur</h2>
 <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
-<tr><th style="background:#14285f;color:#fff;text-align:left" width="28%">Choix</th><th style="background:#14285f;color:#fff;text-align:left" width="8%">N</th><th style="background:#14285f;color:#fff;text-align:left" width="20%">Gain = mise ×</th><th style="background:#14285f;color:#fff;text-align:left" width="16%">RTP</th><th style="background:#14285f;color:#fff;text-align:left" width="28%">Probabilité de gagner</th></tr>
-<tr><td>1 numéro (pari simple)</td><td>1</td><td>1,27 ×</td><td>91,44 %</td><td>72 %</td></tr>
-<tr><td>2 numéros</td><td>2</td><td>1,78 ×</td><td>91,54 %</td><td>51,429 %</td></tr>
-<tr><td>3 numéros</td><td>3</td><td>2,52 ×</td><td>91,8 %</td><td>36,429 %</td></tr>
-<tr><td>4 numéros</td><td>4</td><td>3,59 ×</td><td>91,82 %</td><td>25,578 %</td></tr>
-<tr><td>5 numéros</td><td>5</td><td>5,17 ×</td><td>91,99 %</td><td>17,793 %</td></tr>
-<tr><td>6 numéros</td><td>6</td><td>7,5 ×</td><td>91,93 %</td><td>12,257 %</td></tr>
-<tr><td>7 numéros</td><td>7</td><td>11 ×</td><td>91,93 %</td><td>8,357 %</td></tr>
-<tr><td>8 numéros</td><td>8</td><td>16,3 ×</td><td>91,87 %</td><td>5,636 %</td></tr>
-<tr><td>9 numéros</td><td>9</td><td>24,4 ×</td><td>91,68 %</td><td>3,758 %</td></tr>
-<tr><td>10 numéros</td><td>10</td><td>37,1 ×</td><td>91,8 %</td><td>2,474 %</td></tr></table>
+<tr><th style="background:#14285f;color:#fff;text-align:left" width="12%">Choix</th><th style="background:#14285f;color:#fff;text-align:left" width="52%">Gain = mise ×, du rang le plus tôt au plus tard</th><th style="background:#14285f;color:#fff;text-align:left" width="12%">Rangs payés</th><th style="background:#14285f;color:#fff;text-align:left" width="12%">Chance d'être payé</th><th style="background:#14285f;color:#fff;text-align:left" width="12%">RTP</th></tr>
+<tr><td>1 numéro</td><td>9 · 8 · 7 · 6 · 5 · 4 · 3 · 2 · 1</td><td>1 à 9</td><td>18 %</td><td>90 %</td></tr>
+<tr><td>2 numéros</td><td>100 · 40 · 15 · 14 · 13 · 12 · 11 · 10 · 9 · 8 · 7 · 6 · 5 · 4 · 3 · 2 · 1</td><td>2 à 18</td><td>12,49 %</td><td>89,8 %</td></tr>
+<tr><td>3 numéros</td><td>200 · 100 · 80 · 70 · 50 · 40 · 30 · 20 · 15 · 14 · 13 · 12 · 11 · 10 · 9 · 8 · 7 · 6 · 5 · 4 · 3 · 2 · 1</td><td>3 à 25</td><td>11,73 %</td><td>90,05 %</td></tr>
+<tr><td>4 numéros</td><td>1 000 · 200 · 80 · 60 · 50 · 40 · 30 · 25 · 20 · 19 · 18 · 17 · 16 · 15 · 14 · 13 · 12 · 11 · 10 · 9 · 8 · 7 · 6 · 5 · 4 · 3 · 2 · 1</td><td>4 à 31</td><td>13,66 %</td><td>90,01 %</td></tr>
+<tr><td>5 numéros</td><td>5 000 · 1 000 · 500 · 400 · 300 · 200 · 100 · 90 · 70 · 50 · 45 · 40 · 35 · 30 · 20 · 15 · 14 · 13 · 12 · 11 · 10 · 9 · 8 · 7 · 6 · 5 · 4 · 3 · 2 · 1</td><td>5 à 34</td><td>13,13 %</td><td>89,9 %</td></tr>
+<tr><td>6 numéros</td><td>10 000 · 5 000 · 2 500 · 1 500 · 1 000 · 700 · 500 · 250 · 200 · 100 · 90 · 80 · 70 · 60 · 50 · 40 · 30 · 25 · 15 · 14 · 13 · 10 · 9 · 8 · 7 · 6 · 5 · 4 · 3 · 2 · 1</td><td>6 à 36</td><td>12,26 %</td><td>89,98 %</td></tr>
+<tr><td>7 numéros</td><td>20 000 · 10 000 · 5 000 · 2 500 · 2 000 · 1 000 · 700 · 500 · 400 · 300 · 200 · 100 · 90 · 80 · 70 · 60 · 50 · 45 · 40 · 35 · 25 · 20 · 15 · 12 · 10 · 8 · 6 · 4 · 3 · 2</td><td>7 à 36</td><td>8,36 %</td><td>90,14 %</td></tr>
+<tr><td>8 numéros</td><td>30 000 · 10 000 · 5 000 · 4 000 · 3 000 · 2 000 · 1 000 · 900 · 800 · 700 · 600 · 500 · 100 · 90 · 80 · 70 · 60 · 50 · 45 · 40 · 35 · 30 · 25 · 20 · 15 · 10 · 9 · 8 · 3</td><td>8 à 36</td><td>5,64 %</td><td>90 %</td></tr>
+<tr><td>9 numéros</td><td>50 000 · 20 000 · 10 000 · 5 000 · 3 000 · 2 000 · 1 000 · 900 · 800 · 700 · 600 · 400 · 300 · 250 · 200 · 150 · 100 · 90 · 80 · 70 · 60 · 50 · 40 · 30 · 20 · 10 · 9 · 4</td><td>9 à 36</td><td>3,76 %</td><td>89,97 %</td></tr>
+<tr><td>10 numéros</td><td>100 000 · 50 000 · 40 000 · 20 000 · 10 000 · 5 000 · 3 000 · 2 500 · 1 500 · 1 000 · 600 · 500 · 400 · 300 · 250 · 200 · 150 · 100 · 90 · 80 · 70 · 60 · 50 · 40 · 30 · 20 · 10</td><td>10 à 36</td><td>2,47 %</td><td>89,75 %</td></tr></table>
+<p>Lecture : avec 2 numéros, la première valeur (100) est payée si les deux sont sortis à la boule n° 2, la deuxième (40) à la boule n° 3, et ainsi de suite.</p>
 <h2>6. RTP (retour au joueur)</h2>
-<p>La probabilité que N numéros choisis soient tous parmi les 36 boules tirées sur 50 vaut C(36, N) / C(50, N). Donc :</p>
-<pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">RTP (N numéros) = tiers[N] × C(36, N) / C(50, N)
-RTP (1 numéro)   = single × 36 / 50</pre>
-<p>Exemple : 3 numéros → 2,52 × C(36,3) / C(50,3) = 91,8 %. Les coefficients ont été fixés pour obtenir environ 92 % sur chaque ligne ; <i>validatePaytables</i> refuse tout tableau au-dessus de 100 %.</p>
+<p>La probabilité que les N numéros soient complets <b>exactement</b> à la boule n° R est C(R−1, N−1) / C(50, N). Donc :</p>
+<pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">RTP (N numéros) = Σ (R = N à 36)   barème[N][R − N] × C(R − 1, N − 1) / C(50, N)</pre>
+<p>Exemple : 3 numéros → 90,05 %. Le barème est fait pour rendre environ 90 % quel que soit le nombre de numéros choisis ; <i>validatePaytables</i> refuse tout tableau au-dessus de 100 %.</p>
 <h2>7. Écran TV</h2>
-<ul><li><b>Les 36 boules</b> sortent une à une : chaque boule apparaît d'abord en grand sur le tambour (le rythme s'adapte à la durée du tirage réglée : environ 2,2 s par boule avec 80 s de tirage), puis rejoint sa place dans <b>6 colonnes de 6 boules</b> (3 de chaque côté du tambour, chaque colonne se remplit de haut en bas).</li>
+<ul><li><b>Les 36 boules</b> sortent une à une : chaque boule apparaît d'abord en grand sur le tambour (le rythme s'adapte à la durée du tirage réglée : 3 s par boule avec 108 s de tirage), puis rejoint sa place dans <b>6 colonnes de 6 boules</b> (3 de chaque côté du tambour, chaque colonne se remplit de haut en bas).</li>
 <li><b>Couleurs</b> (reste de n ÷ 5) : 1 rouge, 2 bleu, 3 vert, 4 jaune, 5 (ou 0) mauve. Exemple : rouge = 1, 6, 11, 16, 21, 26, 31, 36, 41, 46.</li>
-<li><b>Bas de l'écran</b> : les paliers « N BALLS » éclairés au fur et à mesure, le numéro de séquence au centre.</li>
+<li><b>Bas de l'écran</b> : pour chaque choix de 1 à 10 numéros (« 1 BALLE » à « 10 BALLES »), le gain si la dernière boule du joueur sort maintenant ; il baisse au fil du tirage, puis s'éteint quand la ligne ne paie plus. Au centre, le rang de tirage ; dessous, les couleurs sorties, pair / impair et la somme des 6 premiers numéros.</li>
 <li><b>Résultat</b> : tableau des 50 boules rangées par couleur (les boules tirées en couleur, les autres éteintes), première et dernière boule, séquence de tirage complète.</li>
 <li>Pendant les mises, les boules du dernier tirage restent affichées.</li></ul>
 <h2>Où est le code</h2><table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
@@ -74,14 +76,14 @@ RTP (1 numéro)   = single × 36 / 50</pre>
 <tr><td>Gain d'une ligne (<i>lineWin</i>) et RTP (<i>rtpReport</i>)</td><td>backend/src/shop/games.ts</td></tr>
 <tr><td>Grille 50 / 36 boules</td><td>backend/src/shop/games.ts (<i>NUMBER_GAMES.luckyx</i>)</td></tr>
 <tr><td>Tirage</td><td>backend/src/shop/draw.ts</td></tr>
-<tr><td>Tableau des gains (migration)</td><td>backend/migrations/015_luckyx_36_of_50.sql</td></tr>
+<tr><td>Tableau des gains (migration)</td><td>backend/migrations/027_luckyx_position_ladders.sql</td></tr>
 <tr><td>Écran TV</td><td>luckyx.html, js/luckyx.js, css/games.css</td></tr>
 <tr><td>Choix des numéros à la caisse (grille 50 colorée)</td><td>js/caisse.js</td></tr>
 <tr><td>Tests</td><td>backend/src/shop/games.spec.ts</td></tr></table>
 <h2>Sécurité et contrôles communs aux 4 jeux</h2>
 <ul>
 <li><b>Le serveur fait foi.</b> Les cotes, les gains et les résultats sont calculés uniquement côté serveur (<i>backend/src/shop/games.ts</i>). L'écran et la caisse n'en gardent qu'une copie d'affichage.</li>
-<li><b>Aucune ligne ne peut rendre plus que la mise.</b> <i>validatePaytables</i> refuse tout tableau de gains dont le RTP dépasse 100 % (l'administration affiche aussi en orange les lignes hors de la cible 90–95 %).</li>
+<li><b>Aucune ligne ne peut rendre plus que la mise.</b> <i>validatePaytables</i> refuse tout tableau de gains dont le RTP dépasse 100 % (l'administration affiche en rouge une ligne qui dépasse 100 %).</li>
 <li><b>Plafonds.</b> Mise par ligne 25 HTG à 5 000 HTG ; total d'un ticket 20 000 HTG ; gain maximum par ticket et seuil de validation par un responsable réglés dans l'administration (le ticket est refusé avec l'erreur PAYOUT_LIMIT si le gain possible dépasse le plafond).</li>
 <li><b>Anti-doublon.</b> Chaque vente porte une clé d'idempotence : un renvoi après une coupure réseau ne crée jamais un second ticket.</li>
 <li><b>Mises fermées 2 secondes avant la fin de la phase de mises</b> : la caisse bascule alors sur le tour suivant.</li>

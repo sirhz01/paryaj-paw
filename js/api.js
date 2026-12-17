@@ -175,7 +175,7 @@
     NETWORK: 'Serveur injoignable.',
     UNAUTHORIZED: 'Session expirée : se reconnecter.',
     FORBIDDEN: 'Action non autorisée pour ce compte.',
-    INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
+    INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect. Vérifiez l’adresse e-mail lettre par lettre.',
     INVALID_TOTP: 'Code à 6 chiffres incorrect ou déjà utilisé.',
     INVALID_BET: 'Mise invalide.',
     STAKE_TOO_LOW: 'Mise trop basse.',
@@ -184,7 +184,8 @@
     PAYOUT_LIMIT: 'Gain possible au-dessus du plafond.',
     UNKNOWN_TERMINAL: 'Caisse inconnue : rechargez la page (les caisses ont changé) puis choisissez votre caisse.',
     TERMINAL_NOT_ALLOWED: 'Ce compte est lié à une autre caisse.',
-    ACCOUNT_LOCKED: 'Trop d’échecs : compte bloqué quelques minutes.',
+    ACCOUNT_LOCKED: 'Trop d’échecs : compte bloqué 15 minutes.',
+    TOO_MANY_REQUESTS: 'Trop d’essais : attendez une minute, puis réessayez.',
     ACCOUNT_NOT_AUTHORIZED: 'Accès non autorisé : demandez au responsable de vous autoriser.',
     ROUND_CLOSED: 'Mises fermées pour ce tour.',
     TICKET_NOT_FOUND: 'Ticket introuvable.',
@@ -204,6 +205,7 @@
     get token() { try { return sessionStorage.getItem('pp.token'); } catch (e) { return null; } },
     set token(v) { try { v ? sessionStorage.setItem('pp.token', v) : sessionStorage.removeItem('pp.token'); } catch (e) { /* stockage bloqué */ } },
     message(e) {
+      if (e.code === 'TOO_MANY_REQUESTS' && e.body.retryAfterSeconds) return `Trop d’essais : réessayez dans ${e.body.retryAfterSeconds} secondes.`;
       if (e.code === 'STAKE_TOO_LOW') return `Mise trop basse (minimum ${money(e.body.minCents)}).`;
       if (e.code === 'STAKE_TOO_HIGH') return `Mise trop élevée (maximum ${money(e.body.maxCents)}).`;
       if (e.code === 'TICKET_TOO_HIGH') return `Total du ticket au-dessus de ${money(e.body.maxCents)}.`;

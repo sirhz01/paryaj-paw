@@ -12,7 +12,8 @@ import {
 } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ApiThrottlerGuard, throttlerOptions } from './common/throttling';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { AccountModule } from './account/account.module';
@@ -78,10 +79,7 @@ export class AppModule {
       imports: [
         CoreModule.forRoot(config, database),
         JwtModule.register({ global: true }),
-        ThrottlerModule.forRoot({
-          throttlers: [{ ttl: 60_000, limit: 120 }],
-          skipIf: () => config.env === 'test',
-        }),
+        ThrottlerModule.forRoot(throttlerOptions(config.env !== 'test')),
         AuthModule,
         AccountModule,
         WalletModule,
@@ -95,7 +93,7 @@ export class AppModule {
         AdminModule,
       ],
       controllers: [HealthController],
-      providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+      providers: [{ provide: APP_GUARD, useClass: ApiThrottlerGuard }],
     };
   }
 }

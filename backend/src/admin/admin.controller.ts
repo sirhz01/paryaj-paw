@@ -32,6 +32,7 @@ import { Response } from 'express';
 import { CurrentStaff, Roles, StaffGuard, StaffPrincipal } from '../common/auth';
 import { AppError } from '../common/errors';
 import { StrongPassword } from '../common/password';
+import { loginTracker } from '../common/throttling';
 import { Paytable, MAX_PICKS_LIMIT } from '../keno/paytable';
 import { KenoSettingsService } from '../keno/settings.service';
 import { PaymentStatus, PaymentsService } from '../payments/payments.service';
@@ -172,7 +173,7 @@ export class AdminAuthController {
 
   @Post('auth/login')
   @HttpCode(200)
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Throttle({ default: { limit: 5, ttl: 60_000, getTracker: loginTracker } })
   login(@Body() dto: StaffLoginDto) {
     return this.auth.login(dto.email, dto.password, dto.totp);
   }

@@ -1,10 +1,11 @@
 # Application desktop — boutique Paryaj Paw (Windows)
 
-Terminal de la boutique pour Windows 10 et 11 : **une seule application** qui ouvre la **caisse** et les
-**écrans TV** (Roulette, Keno, Lucky Six, Lucky X). C'est un **client léger** — il ne contient ni jeu ni
-base de données : il charge le front-end servi par le serveur et tout le calcul (tirage, gain, solde)
-reste sur le serveur. Au premier lancement, l'application demande l'adresse du serveur de la boutique
-(ex. `192.168.1.10`) et la garde.
+Terminal de la boutique pour Windows 10 et 11 : **une seule application** qui ouvre la **caisse**, l'**administration** et
+les **écrans TV** (Roulette, Keno, Lucky Six, Lucky X). C'est un **client léger** : il ne contient ni jeu ni base de données,
+tout vient du serveur en ligne, https://paryajpaw.online. Aucune adresse n'est à saisir (version Electron).
+
+**Pour installer** : ouvrir https://paryajpaw.online/telecharger.html sur le PC Windows. La version publiée est **Electron** ;
+la version Tauri est un prototype, qui demande encore l'adresse du serveur.
 
 Deux versions sont fournies, au choix :
 
@@ -62,20 +63,18 @@ npm run build         # → desktop/tauri/src-tauri/target/release/bundle/nsis/*
 
 Pour régénérer les icônes à partir d'une image : `npm run icon` (utilise `icon-source.png`).
 
-## Utilisation
+## Utilisation (Electron)
 
-1. Lancer l'application ; saisir l'adresse du serveur de la boutique (le port par défaut est 3000), puis **Enregistrer**.
-2. Menu **Boutique** : Accueil, Caisse, Changer de serveur. Menu **Écrans TV** : Roulette, Keno, Lucky Six, Lucky X.
-3. Raccourcis : `F` ou `F11` plein écran, `Ctrl+1` caisse, `Ctrl+2..5` écrans TV, `Ctrl+Shift+S` changer de serveur.
-4. Écran TV sur un second écran (HDMI en mode « Étendre ») : menu **Écrans TV** (s’ouvre directement sur le 2e écran quand il est branché). La caisse reste sur le portable ; **Fermer l’écran TV** ferme cette fenêtre.
+1. Lancer l'application : elle ouvre la caisse en ligne. Le caissier se connecte avec l'adresse e-mail et le mot de passe donnés par le propriétaire.
+2. Menu **Boutique** : Caisse (`Ctrl+1`), Administration (`Ctrl+Shift+A`). Menu **Écrans TV** : Roulette, Keno, Lucky Six, Lucky X (`Ctrl+2` à `Ctrl+5`).
+3. Écran TV sur un second écran (HDMI en mode « Étendre ») : il s'ouvre directement sur le 2e écran quand il est branché. La caisse reste sur le portable ; **Fermer l'écran TV** ferme cette fenêtre.
 
-Le même serveur sert tous les terminaux de la boutique : installer l'application sur chaque poste et pointer
-chacun vers la même adresse.
+Les pages changent avec le serveur : une mise à jour du site n'oblige pas à réinstaller l'application.
 
 ## Mise à jour automatique
 
-- **Electron** : prête via `electron-updater`. Publier une version signée avec `npm run release` (nécessite un
-  jeton GitHub `GH_TOKEN`), et l'application installée propose la mise à jour au lancement.
+- **Electron** : toute modification poussée sur `main` dans `desktop/electron/` construit et publie une nouvelle version
+  (`.github/workflows/desktop-release.yml`). Les PC déjà équipés se mettent à jour seuls. Ne modifier ce dossier que si une nouvelle version est voulue.
 - **Tauri** : le plugin `updater` demande une paire de clés de signature (`npx tauri signer generate`). Non activé
   par défaut pour que le projet se construise sans configuration ; voir la documentation Tauri pour l'activer.
 

@@ -10,7 +10,7 @@ td,th{vertical-align:top}
 </style></head><body>
 <p style="color:#c8201d;font-weight:bold;letter-spacing:2px">PARYAJ PAW · GUIDE TECHNIQUE</p>
 <h1>Lucky Six</h1><p class="sub">35 boules sur 48, gain selon la position — règles, tirage, gains et RTP</p>
-<p class="sub">Version du 4 novembre 2026 · valeurs lues sur la configuration en ligne (réglages version 23).</p>
+<p class="sub">Version du 17 décembre 2026 · valeurs lues ce jour sur la configuration en ligne (paryajpaw.online).</p>
 
 <h2>1. Présentation</h2>
 <p>Lucky Six : grille de <b>48 numéros</b>. Le joueur choisit <b>exactement 6 numéros</b> ; le serveur tire <b>35 boules</b>, une à une. Le joueur gagne si ses 6 numéros sortent tous parmi ces 35 boules. <b>Plus vite</b> le dernier de ses 6 numéros sort, <b>plus le gain est grand</b>.</p>
@@ -22,12 +22,13 @@ td,th{vertical-align:top}
 <tr><td>Numéros choisis par le joueur</td><td>exactement 6</td></tr></table>
 <br><table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
 <tr><th style="background:#14285f;color:#fff;text-align:left" width="38%">Paramètre</th><th style="background:#14285f;color:#fff;text-align:left" width="62%">Valeur</th></tr>
-<tr><td>Durée de la phase de mises</td><td>70 s</td></tr>
-<tr><td>Durée du tirage (animation à l'écran TV)</td><td>80 s</td></tr>
+<tr><td>Durée de la phase de mises</td><td>120 s</td></tr>
+<tr><td>Durée du tirage (animation à l'écran TV)</td><td>105 s</td></tr>
 <tr><td>Durée de l'écran de résultat</td><td>10 s</td></tr>
-<tr><td>Durée d'un tour</td><td>160 s (2,67 min)</td></tr>
-<tr><td>Tours par jour (jour d'Haïti, 00:00 à 24:00)</td><td>540</td></tr></table>
+<tr><td>Durée d'un tour</td><td>235 s (3,92 min)</td></tr>
+<tr><td>Tours par jour (jour d'Haïti, 00:00 à 24:00)</td><td>367</td></tr></table>
 <p>Les durées se règlent dans l'administration (« Temps de chaque jeu »). Un changement s'applique à partir du prochain minuit, heure d'Haïti, pour garder cohérents les numéros de tours et les tickets déjà vendus. Le numéro de tour affiché revient à 1 après 1000.</p>
+<p><b>Ce jeu tourne en permanence</b>, jour et nuit, même quand aucun caissier n'est connecté (comme la roulette). Le Keno et le Lucky X, eux, s'arrêtent quand la caisse est vide.</p>
 <h2>3. Tirage</h2>
 <p>Même procédé que le Keno : Fisher-Yates partiel sur 48 numéros, les 35 premières positions forment le tirage <b>dans l'ordre de sortie</b> (l'ordre compte pour le gain).</p>
 <h2>Tirage vérifiable (provably fair)</h2>
@@ -88,6 +89,7 @@ Sinon (un numéro absent des 35 boules) : gain = 0</pre>
 <li><b>Paliers</b> : 30 disques répartis en colonne de gauche (9), quatre colonnes de 3 en bas (12), colonne de droite (9) ; chaque boule vient remplir le palier suivant avec son gain.</li>
 <li><b>Barre du bas</b> : couleurs (nombre de boules de chaque couleur), somme des pre-numbers (sous/sur 122,5), pair / impair.</li>
 <li><b>Couleur des boules</b> : selon le reste de n ÷ 8 (0 noir, 1 rouge, 2 vert, 3 bleu, 4 rose, 5 marron, 6 jaune, 7 orange).</li>
+<li><b>Rythme</b> : une boule toutes les 3 secondes (35 boules = 105 s).</li>
 <li>Pendant les mises, les boules du dernier tirage restent affichées.</li></ul>
 <h2>Où est le code</h2><table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
 <tr><th style="background:#14285f;color:#fff;text-align:left" width="40%">Sujet</th><th style="background:#14285f;color:#fff;text-align:left" width="60%">Fichier</th></tr>
@@ -98,7 +100,7 @@ Sinon (un numéro absent des 35 boules) : gain = 0</pre>
 <h2>Sécurité et contrôles communs aux 4 jeux</h2>
 <ul>
 <li><b>Le serveur fait foi.</b> Les cotes, les gains et les résultats sont calculés uniquement côté serveur (<i>backend/src/shop/games.ts</i>). L'écran et la caisse n'en gardent qu'une copie d'affichage.</li>
-<li><b>Aucune ligne ne peut rendre plus que la mise.</b> <i>validatePaytables</i> refuse tout tableau de gains dont le RTP dépasse 100 % (l'administration affiche aussi en orange les lignes hors de la cible 90–95 %).</li>
+<li><b>Aucune ligne ne peut rendre plus que la mise.</b> <i>validatePaytables</i> refuse tout tableau de gains dont le RTP dépasse 100 % (l'administration affiche en rouge une ligne qui dépasse 100 %).</li>
 <li><b>Plafonds.</b> Mise par ligne 25 HTG à 5 000 HTG ; total d'un ticket 20 000 HTG ; gain maximum par ticket et seuil de validation par un responsable réglés dans l'administration (le ticket est refusé avec l'erreur PAYOUT_LIMIT si le gain possible dépasse le plafond).</li>
 <li><b>Anti-doublon.</b> Chaque vente porte une clé d'idempotence : un renvoi après une coupure réseau ne crée jamais un second ticket.</li>
 <li><b>Mises fermées 2 secondes avant la fin de la phase de mises</b> : la caisse bascule alors sur le tour suivant.</li>

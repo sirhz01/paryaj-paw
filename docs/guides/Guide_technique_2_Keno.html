@@ -10,7 +10,7 @@ td,th{vertical-align:top}
 </style></head><body>
 <p style="color:#c8201d;font-weight:bold;letter-spacing:2px">PARYAJ PAW · GUIDE TECHNIQUE</p>
 <h1>Keno 20 / 80</h1><p class="sub">Règles, tirage, calcul des gains et RTP</p>
-<p class="sub">Version du 4 novembre 2026 · valeurs lues sur la configuration en ligne (réglages version 23).</p>
+<p class="sub">Version du 17 décembre 2026 · valeurs lues ce jour sur la configuration en ligne (paryajpaw.online).</p>
 
 <h2>1. Présentation</h2>
 <p>Keno : grille de <b>80 numéros</b>. Le joueur choisit de <b>1 à 10 numéros</b> ; le serveur tire <b>20 boules</b>. Plus le joueur trouve de numéros parmi les 20 tirés, plus le gain est élevé (selon le nombre de numéros qu'il a choisis).</p>
@@ -28,6 +28,7 @@ td,th{vertical-align:top}
 <tr><td>Durée d'un tour</td><td>182 s (3,03 min)</td></tr>
 <tr><td>Tours par jour (jour d'Haïti, 00:00 à 24:00)</td><td>474</td></tr></table>
 <p>Les durées se règlent dans l'administration (« Temps de chaque jeu »). Un changement s'applique à partir du prochain minuit, heure d'Haïti, pour garder cohérents les numéros de tours et les tickets déjà vendus. Le numéro de tour affiché revient à 1 après 1000.</p>
+<p><b>Ce jeu ne tourne que si un caissier est connecté.</b> Sans caissier, l'écran TV reste en pause et aucun tour n'est tiré ; le jeu reprend dès qu'un caissier se connecte. La roulette et le Lucky Six, eux, tournent en permanence.</p>
 <h2>3. Tirage</h2>
 <p>Les 80 numéros sont mélangés par un <b>Fisher-Yates partiel</b> : pour la position i (0 à 19), le serveur tire j uniforme dans [i, 80) et échange pool[i] avec pool[j]. Les 20 premières positions forment le tirage, dans l'ordre de sortie. Chaque combinaison de 20 numéros est équiprobable.</p>
 <h2>Tirage vérifiable (provably fair)</h2>
@@ -42,25 +43,27 @@ td,th{vertical-align:top}
 <h2>4. Calcul du gain</h2>
 <pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">trouvés = nombre de numéros du joueur présents dans les 20 boules tirées
 gain (centimes) = arrondi( mise × table[ numéros choisis ][ trouvés ] )   (0 si la case de la table est absente)</pre>
-<p>Exemple : le joueur choisit 3 numéros, mise 100 HTG. S'il en trouve 2 → gain 430 HTG ; s'il en trouve 3 → 2 400 HTG ; moins de 2 → 0.</p>
+<p>Exemple : le joueur choisit 3 numéros, mise 100 HTG. S'il en trouve 2 → gain 145 HTG ; s'il en trouve 3 → 1 790 HTG ; moins de 2 → 0.</p>
 <h2>5. Tableau des gains en vigueur</h2>
 <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
 <tr><th style="background:#14285f;color:#fff;text-align:left" width="16%">Numéros choisis</th><th style="background:#14285f;color:#fff;text-align:left" width="64%">Gain = mise ×</th><th style="background:#14285f;color:#fff;text-align:left" width="20%">RTP de la ligne</th></tr>
-<tr><td>1</td><td>1 trouvés → 2,7 ×</td><td>67,5 %</td></tr>
-<tr><td>2</td><td>2 trouvés → 15,5 ×</td><td>93,2 %</td></tr>
-<tr><td>3</td><td>2 trouvés → 4,3 ×<br>3 trouvés → 24 ×</td><td>92,96 %</td></tr>
-<tr><td>4</td><td>2 trouvés → 2,3 ×<br>3 trouvés → 6,4 ×<br>4 trouvés → 50 ×</td><td>91,9 %</td></tr>
-<tr><td>5</td><td>3 trouvés → 6 ×<br>4 trouvés → 23 ×<br>5 trouvés → 238 ×</td><td>93,52 %</td></tr>
-<tr><td>6</td><td>3 trouvés → 3,5 ×<br>4 trouvés → 8,9 ×<br>5 trouvés → 45 ×<br>6 trouvés → 600 ×</td><td>92,51 %</td></tr>
-<tr><td>7</td><td>3 trouvés → 2,5 ×<br>4 trouvés → 4,6 ×<br>5 trouvés → 15,5 ×<br>6 trouvés → 101 ×<br>7 trouvés → 1 670 ×</td><td>92,62 %</td></tr>
-<tr><td>8</td><td>4 trouvés → 5,4 ×<br>5 trouvés → 13 ×<br>6 trouvés → 56,5 ×<br>7 trouvés → 461 ×<br>8 trouvés → 9 375 ×</td><td>92,65 %</td></tr>
-<tr><td>9</td><td>4 trouvés → 3,8 ×<br>5 trouvés → 7,3 ×<br>6 trouvés → 23 ×<br>7 trouvés → 122 ×<br>8 trouvés → 1 220 ×<br>9 trouvés → 30 230 ×</td><td>93,7 %</td></tr>
-<tr><td>10</td><td>5 trouvés → 8,4 ×<br>6 trouvés → 20,5 ×<br>7 trouvés → 81,5 ×<br>8 trouvés → 534 ×<br>9 trouvés → 6 500 ×<br>10 trouvés → 195 120 ×</td><td>93,26 %</td></tr></table>
+<tr><td>1</td><td>1 trouvé → 1,8 ×</td><td>45 %</td></tr>
+<tr><td>2</td><td>1 trouvé → 0,483 ×<br>2 trouvés → 4,44 ×</td><td>45,04 %</td></tr>
+<tr><td>3</td><td>2 trouvés → 1,45 ×<br>3 trouvés → 17,9 ×</td><td>44,96 %</td></tr>
+<tr><td>4</td><td>2 trouvés → 0,675 ×<br>3 trouvés → 3,3 ×<br>4 trouvés → 53,4 ×</td><td>44,98 %</td></tr>
+<tr><td>5</td><td>2 trouvés → 0,292 ×<br>3 trouvés → 1,6 ×<br>4 trouvés → 8,22 ×<br>5 trouvés → 213 ×</td><td>45 %</td></tr>
+<tr><td>6</td><td>3 trouvés → 0,978 ×<br>4 trouvés → 3,84 ×<br>5 trouvés → 38,4 ×<br>6 trouvés → 732 ×</td><td>44,98 %</td></tr>
+<tr><td>7</td><td>3 trouvés → 0,531 ×<br>4 trouvés → 2,19 ×<br>5 trouvés → 11,2 ×<br>6 trouvés → 109 ×<br>7 trouvés → 2 740 ×</td><td>45,06 %</td></tr>
+<tr><td>8</td><td>3 trouvés → 0,247 ×<br>4 trouvés → 1,08 ×<br>5 trouvés → 5,4 ×<br>6 trouvés → 43,2 ×<br>7 trouvés → 540 ×<br>8 trouvés → 4 920 ×</td><td>45,02 %</td></tr>
+<tr><td>9</td><td>3 trouvés → 0,247 ×<br>4 trouvés → 0,774 ×<br>5 trouvés → 2,62 ×<br>6 trouvés → 16 ×<br>7 trouvés → 131 ×<br>8 trouvés → 1 310 ×<br>9 trouvés → 4 860 ×</td><td>44,98 %</td></tr>
+<tr><td>10</td><td>0 trouvé → 0,537 ×<br>4 trouvés → 0,537 ×<br>5 trouvés → 1,6 ×<br>6 trouvés → 7,74 ×<br>7 trouvés → 53,4 ×<br>8 trouvés → 534 ×<br>9 trouvés → 2 620 ×<br>10 trouvés → 4 830 ×</td><td>44,98 %</td></tr></table>
+<p>Un coefficient inférieur à 1 rend une partie de la mise seulement. Avec 10 numéros, ne rien trouver (0 trouvé) est aussi payé.</p>
 <h2>6. RTP (retour au joueur)</h2>
 <p>La probabilité de trouver exactement h numéros sur n choisis suit la loi hypergéométrique (20 boules tirées parmi 80) :</p>
 <pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">P(h) = C(20, h) × C(60, n − h) / C(80, n)
 RTP de la ligne n = Σ  table[n][h] × P(h)</pre>
-<p>Exemple (1 numéro) : P(trouvé) = 20/80 = 25 %. Avec une cote de 2,7, RTP = 25 % × 2,7 = 67,5 %.</p>
+<p>Exemple (1 numéro) : P(trouvé) = 20/80 = 25 %. Avec une cote de 1,8, RTP = 25 % × 1,8 = 45 %.</p>
+<p><b>RTP actuel : environ 45 % sur chaque ligne</b> (choix de l'exploitant, depuis le 15 novembre 2026) : la boutique garde environ 55 % en moyenne.</p>
 <p>Dans l'administration, le bouton « Calculer les taux standard automatiquement » propose un tableau pour un RTP visé donné (répartition du retour sur les niveaux gagnants, avec arrondi vers le bas) ; il faut ensuite enregistrer.</p>
 <h2>7. Écran TV</h2>
 <ul><li><b>Mises</b> : écran promotionnel (numéros à choisir, tableau des gains).</li>
@@ -76,7 +79,7 @@ RTP de la ligne n = Σ  table[n][h] × P(h)</pre>
 <h2>Sécurité et contrôles communs aux 4 jeux</h2>
 <ul>
 <li><b>Le serveur fait foi.</b> Les cotes, les gains et les résultats sont calculés uniquement côté serveur (<i>backend/src/shop/games.ts</i>). L'écran et la caisse n'en gardent qu'une copie d'affichage.</li>
-<li><b>Aucune ligne ne peut rendre plus que la mise.</b> <i>validatePaytables</i> refuse tout tableau de gains dont le RTP dépasse 100 % (l'administration affiche aussi en orange les lignes hors de la cible 90–95 %).</li>
+<li><b>Aucune ligne ne peut rendre plus que la mise.</b> <i>validatePaytables</i> refuse tout tableau de gains dont le RTP dépasse 100 % (l'administration affiche en rouge une ligne qui dépasse 100 %).</li>
 <li><b>Plafonds.</b> Mise par ligne 25 HTG à 5 000 HTG ; total d'un ticket 20 000 HTG ; gain maximum par ticket et seuil de validation par un responsable réglés dans l'administration (le ticket est refusé avec l'erreur PAYOUT_LIMIT si le gain possible dépasse le plafond).</li>
 <li><b>Anti-doublon.</b> Chaque vente porte une clé d'idempotence : un renvoi après une coupure réseau ne crée jamais un second ticket.</li>
 <li><b>Mises fermées 2 secondes avant la fin de la phase de mises</b> : la caisse bascule alors sur le tour suivant.</li>

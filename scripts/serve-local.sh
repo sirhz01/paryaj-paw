@@ -4,10 +4,8 @@
 #
 #   Usage :  bash scripts/serve-local.sh
 #
-# Ensuite, pour mettre le site EN LIGNE, ouvrez le tunnel (commande fournie dans le chat) :
-#     cloudflared tunnel --url http://localhost:5173
-#
-# ATTENTION : mode démo (comptes et mots de passe publics, paiements factices). Test court uniquement.
+# Pour essayer sur cet ordinateur seulement. Le vrai site est sur Railway : voir deploy/README.md.
+# ATTENTION : mode démo (comptes et mots de passe publics, paiements factices). Ne pas l'ouvrir sur Internet.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -25,8 +23,7 @@ if listening 5173; then
   echo "→ Site web déjà en marche (:5173)."
 else
   echo "→ Démarrage du site web (Vite) sur http://localhost:5173 …"
-  # --host : écoute sur toutes les interfaces (IPv4 comprise), nécessaire pour que le tunnel (cloudflared,
-  # qui joint 127.0.0.1) atteigne Vite ; sans lui, Vite n'écoute que sur [::1] (IPv6) et le tunnel renvoie 404.
+  # --host : écoute sur toutes les interfaces, pour ouvrir le site depuis un autre poste du réseau local.
   ( cd "$ROOT/web" && nohup npx vite --host --port 5173 >/tmp/paryaj-vite.log 2>&1 & )
 fi
 
@@ -37,4 +34,3 @@ wait_up http://localhost:5173/ || { echo "Site web injoignable (voir /tmp/paryaj
 echo
 echo "✓ Prêts : back-end http://localhost:3000  ·  site web http://localhost:5173"
 echo "  Les serveurs tournent en arrière-plan. Laissez ce terminal ouvert."
-echo "  Prochaine étape (vous) : ouvrir le tunnel pour la mise en ligne (voir le chat)."
