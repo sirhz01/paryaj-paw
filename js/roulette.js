@@ -97,14 +97,14 @@ PP.ready.then(function () {
     if (on) { stopDraw(); setT(wheel.rotor, 0); setT(wheel.ball, 0); wheel.ball.style.transform = 'rotate(0deg)'; requestAnimationFrame(idleFrame); }
   }
 
-  /* Tirage, comme la roulette de référence (mesuré sur sa vidéo) : la roue tourne lentement et régulièrement, un tour en
-     18 s (WHEEL_SPEED), et ne s'arrête pas ; la bille est lancée vite en sens inverse (BALL_START), ralentit sur la piste
+  /* Tirage, comme une roulette de casino : la roue tourne régulièrement, un tour en 4 s (WHEEL_SPEED ; la référence filmée
+     tournait en 18 s, jugé trop lent), et ne s'arrête pas ; la bille est lancée vite en sens inverse (BALL_START), ralentit sur la piste
      jusqu'à BALL_DROP, quitte la piste DROP_AT secondes avant la fin, rebondit un instant sur les losanges, puis CATCH
      secondes avant la fin la case du numéro tiré l'attrape : la bille tourne alors avec la roue, descend tout droit dans
      sa case et n'en sort plus, résultat compris. À la fin du tirage, la case du numéro est en haut. Tout est calculé
      d'après l'heure : un écran ouvert en cours de tirage ou de résultat est au bon endroit. Le début du tirage est
      caché par l'écran du logo : roue et bille y prennent leur position de départ. */
-  const WHEEL_SPEED = 20, BALL_START = 450, BALL_DROP = 160;   // degrés par seconde
+  const WHEEL_SPEED = 90, BALL_START = 720, BALL_DROP = 216;   // degrés par seconde : roue 1 tour en 4 s, bille 2 tours/s puis 0,6
   const DROP_AT = 3, CATCH = 2.15, DROP_ANIM_AT = 5;            // secondes avant la fin du tirage (DROP_ANIM_AT : voir #ball.drop dans le CSS)
   let drawAnim = 0;
   function stopDraw() { if (drawAnim) cancelAnimationFrame(drawAnim); drawAnim = 0; }
