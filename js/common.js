@@ -128,8 +128,8 @@
   };
 
   /* ---------- Barre du haut ---------- */
-  /* Numéro de tour affiché : après 1000, on recommence à 1 (affichage seulement ; le tour réel garde son numéro pour les tickets et les rapports). */
-  PP.roundNo = (n) => ((Math.max(1, n) - 1) % 1000) + 1;
+  /* Numéro de tour affiché : après 500, on recommence à 1 : 500 reste 500, 501 → 1, 1000 → 500, 1001 → 1 (affichage seulement ; le tour réel garde son numéro pour les tickets et les rapports). */
+  PP.roundNo = (n) => ((Math.max(1, n) - 1) % 500) + 1;
 
   PP.topbar = function (title) {
     const el = document.getElementById('topbar');
