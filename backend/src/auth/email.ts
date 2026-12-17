@@ -1,5 +1,6 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { createTransport, Transporter } from 'nodemailer';
+import { AppError } from '../common/errors';
 import { AppConfig, CONFIG } from '../config';
 
 export const EMAIL_SENDER = Symbol('EMAIL_SENDER');
@@ -41,7 +42,7 @@ export class SmtpEmailSender implements EmailSender {
 
 /**
  * Écrit les e-mails dans les journaux, pour le développement et les tests.
- * Refuse de démarrer en production : une vraie passerelle (Resend) doit le remplacer.
+ * Interdit en production, où un code ne doit jamais être journalisé (voir DisabledEmailSender).
  */
 @Injectable()
 export class ConsoleEmailSender implements EmailSender {
@@ -53,6 +54,21 @@ export class ConsoleEmailSender implements EmailSender {
 
   async send(to: string, subject: string, text: string): Promise<void> {
     this.logger.log(`→ ${to} : ${subject} : ${text}`);
+  }
+}
+
+/**
+ * Production sans passerelle e-mail : le serveur démarre quand même (caisse, administration et écrans TV n'envoient aucun
+ * e-mail), mais toute demande de code est refusée. Rien n'est journalisé.
+ */
+@Injectable()
+export class DisabledEmailSender implements EmailSender {
+  constructor() {
+    new Logger('Email').warn('Aucune passerelle e-mail (RESEND_API_KEY ou SMTP_USER/SMTP_PASS) : les codes par e-mail sont refusés.');
+  }
+
+  async send(): Promise<void> {
+    throw new AppError('EMAIL_UNAVAILABLE', HttpStatus.SERVICE_UNAVAILABLE);
   }
 }
 
