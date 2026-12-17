@@ -97,41 +97,49 @@ PP.ready.then(function () {
     if (on) { stopDraw(); setT(wheel.rotor, 0); setT(wheel.ball, 0); wheel.ball.style.transform = 'rotate(0deg)'; requestAnimationFrame(idleFrame); }
   }
 
-  /* Tirage calculé à chaque image d'après l'heure, sans transition CSS : la roue ralentit jusqu'à présenter en haut la case
-     du numéro tiré ; la bille tourne en sens inverse et se rapproche de cette case. CATCH secondes avant la fin, la case
-     attrape la bille : dès lors la bille tourne avec la roue, tombe dans sa case et n'en sort plus. Avant, roue et bille
-     avaient chacune leur transition avec un ralenti différent : la bille, déjà tombée, glissait d'une case à l'autre
-     jusqu'à l'arrêt. */
-  const CATCH = 1.25;
+  /* Tirage, comme la roulette de référence (mesuré sur sa vidéo) : la roue tourne lentement et régulièrement, un tour en
+     18 s (WHEEL_SPEED), et ne s'arrête pas ; la bille est lancée vite en sens inverse (BALL_START), ralentit sur la piste
+     jusqu'à BALL_DROP, quitte la piste DROP_AT secondes avant la fin, rebondit un instant sur les losanges, puis CATCH
+     secondes avant la fin la case du numéro tiré l'attrape : la bille tourne alors avec la roue, descend tout droit dans
+     sa case et n'en sort plus, résultat compris. À la fin du tirage, la case du numéro est en haut. Tout est calculé
+     d'après l'heure : un écran ouvert en cours de tirage ou de résultat est au bon endroit. Le début du tirage est
+     caché par l'écran du logo : roue et bille y prennent leur position de départ. */
+  const WHEEL_SPEED = 20, BALL_START = 450, BALL_DROP = 160;   // degrés par seconde
+  const DROP_AT = 3, CATCH = 2.15, DROP_ANIM_AT = 5;            // secondes avant la fin du tirage (DROP_ANIM_AT : voir #ball.drop dans le CSS)
   let drawAnim = 0;
   function stopDraw() { if (drawAnim) cancelAnimationFrame(drawAnim); drawAnim = 0; }
-  function spin(s, n) {
-    stopDraw();
-    const k = R.ORDER.indexOf(n), pocket = k * th, T = s.dur, tc = Math.max(.5, T - CATCH);
-    const start = performance.now() - s.t * 1000;   // arrivée en cours de tirage : on reprend au bon endroit
-    const r0 = rotorAngle;
-    const rEnd = -pocket - 360 * Math.round(6 - (r0 + pocket) / 360);   // environ 6 tours ; à la fin, la case du numéro est en haut
-    const m = Math.round(14 - (r0 + pocket) / 360), lag0 = -(r0 + pocket) - 360 * m;   // la bille part de 0°, environ 14 tours d'avance sur la case
-    const rotor = wheel.rotor, ball = wheel.ball;
-    wheel.ballDot.classList.remove('in', 'drop');
-    setT(rotor, 0); setT(ball, 0);
-    rotorAngle = -pocket;
-    const frame = (now) => {
-      const t = Math.min(T, Math.max(0, (now - start) / 1000)), y = t / T, x = Math.min(1, t / tc);
-      const r = r0 + (rEnd - r0) * (1 - Math.pow(1 - y, 3));             // la roue ralentit jusqu'à l'arrêt
-      const b = r + pocket + 360 * m + lag0 * Math.pow(1 - x, 2);         // écart bille / case : nul à partir de CATCH
-      rotor.style.transform = `rotate(${r}deg)`;
-      ball.style.transform = `rotate(${b}deg)`;
-      drawAnim = t < T ? requestAnimationFrame(frame) : 0;
-    };
-    drawAnim = requestAnimationFrame(frame);
+  /** Angles de la roue et de la bille au temps t (secondes depuis le début du tirage ; au-delà de T pendant le résultat). */
+  function drawPose(k, T, t) {
+    const pocket = k * th, W = WHEEL_SPEED, B0 = BALL_START, Bd = BALL_DROP;
+    const td = Math.max(.5, T - DROP_AT), tc = Math.max(td + .3, T - CATCH), L = tc - td;
+    /* avance de la bille sur la roue : vitesse de la bille + vitesse de la roue (sens contraires), puis plus rien une fois attrapée */
+    const lead = (u) => (u <= td
+      ? (B0 + W) * u + (Bd - B0) * u * u / (2 * td)
+      : (B0 + W) * td + (Bd - B0) * td / 2 + (Bd + W) * L * (1 - Math.pow(1 - Math.min(1, (u - td) / L), 3)) / 3);
+    const r = -pocket + W * (T - t);                          // à t = T, la case du numéro est en haut
+    return { r, b: r + pocket - lead(tc) + lead(Math.min(t, tc)) };   // à partir de tc, la bille est sur sa case
   }
-  function settle(n) {
+  function runDraw(k, T, t0) {
     stopDraw();
-    const k = R.ORDER.indexOf(n);
+    const rotor = wheel.rotor, ball = wheel.ball, start = performance.now() - t0 * 1000;
+    setT(rotor, 0); setT(ball, 0);
     rotorAngle = -k * th;
-    setT(wheel.rotor, 0); setT(wheel.ball, 0);
-    wheel.rotor.style.transform = `rotate(${rotorAngle}deg)`; wheel.ball.style.transform = 'rotate(0deg)';
+    const frame = (now) => {
+      const p = drawPose(k, T, (now - start) / 1000);
+      rotor.style.transform = `rotate(${p.r}deg)`;
+      ball.style.transform = `rotate(${p.b}deg)`;
+      drawAnim = requestAnimationFrame(frame);
+    };
+    frame(performance.now());
+  }
+  function spin(s, n) {
+    wheel.ballDot.classList.remove('in', 'drop');
+    runDraw(R.ORDER.indexOf(n), s.dur, s.t);
+  }
+  /* Écran ouvert pendant le résultat : la bille est déjà dans sa case, la roue continue de tourner. */
+  function settle(n, s) {
+    runDraw(R.ORDER.indexOf(n), PP.GAMES.roulette.draw, PP.GAMES.roulette.draw + s.t);
+    wheel.ballDot.style.animationDelay = '';
     wheel.ballDot.classList.add('in');
   }
 
@@ -151,7 +159,7 @@ PP.ready.then(function () {
     const s = PP.state('roulette');
     if (s.phase === 'draw') { clearFocus(); spin(s, res.n); }
     if (s.phase === 'result') {
-      if (first) settle(res.n); else wheel.ballDot.classList.add('in');
+      if (first) settle(res.n, s); else wheel.ballDot.classList.add('in');
       const keys = new Set(R.winKeys(res.n));
       tableEl.classList.remove('focus');   // résultat : toute la table reste visible, les mises gagnantes ressortent
       tableEl.querySelectorAll('.rc').forEach((c) => { const w = keys.has(c.dataset.key); c.classList.toggle('win', w); c.classList.toggle('hl', w); });
@@ -164,7 +172,7 @@ PP.ready.then(function () {
       stage.dataset.phase = s.phase;
       renderLatest(s);
       setIdle(s.phase === 'bet');
-      if (s.phase === 'bet') { clearFocus(); wheel.ballDot.classList.remove('in', 'drop'); return; }
+      if (s.phase === 'bet') { clearFocus(); wheel.ballDot.classList.remove('in', 'drop'); wheel.ballDot.style.animationDelay = ''; return; }
       const key = (cur = s.day + ':' + s.round);
       PP.load('roulette', s.day, s.round).then((res) => { if (res && cur === key) show(res, first); });
     },
@@ -180,8 +188,12 @@ PP.ready.then(function () {
       clock.textContent = above ? PP.clock(s.left) : '';
       clock.classList.toggle('on', above);
       /* La bille rebondit sur les butées puis tombe dans la case sur les dernières secondes du tirage. */
-      if (s.phase === 'draw' && s.left < 4) wheel.ballDot.classList.add('drop');
-      if (s.phase === 'draw' && s.left < 2.4) wheel.ballDot.classList.add('in');
+      /* La bille quitte la piste DROP_AT s avant la fin ; un écran ouvert pendant la descente la reprend au bon moment. */
+      if (s.phase === 'draw' && s.left < DROP_ANIM_AT && !wheel.ballDot.classList.contains('drop')) {
+        wheel.ballDot.style.animationDelay = Math.min(0, s.left - DROP_ANIM_AT) + 's';
+        wheel.ballDot.classList.add('drop');
+      }
+      if (s.phase === 'draw' && s.left < 1.8) wheel.ballDot.classList.add('in');
     },
   });
 });
