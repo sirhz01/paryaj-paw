@@ -49,9 +49,22 @@ body.roulette {
 #rotor, #ballRot { transform-origin: 0 0; }
 #ball { transition: transform .9s cubic-bezier(.3, 1.6, .5, 1); }
 #ball.in { transform: translateY(35.3px); }
-/* La bille reste sur la piste, au-dessus des numéros, et fait de petits sauts sur les butées ; elle ne traverse les numéros que dans les derniers instants pour tomber dans sa case (28 = de la piste jusqu'à la case). La classe est posée 5 s avant la fin du tirage (DROP_ANIM_AT dans js/roulette.js) : la bille quitte la piste à 62 % (3 s avant la fin), la case l'attrape à 89 % (2,15 s, CATCH) et elle descend alors tout droit ; elle est dans sa case à 100 % (1,8 s avant la fin). */
-#ball.drop { animation: ballDrop 3.2s ease-in-out forwards; }
-@keyframes ballDrop { 0%, 62% { transform: translate(0, 0); } 66% { transform: translate(0, 1.2px); } 72% { transform: translate(-3.4px, 0); } 78% { transform: translate(2.8px, 2.6px); } 84% { transform: translate(-2.2px, 1.4px); } 89% { transform: translate(0, 8px); } 94% { transform: translate(0, 22px); } 97% { transform: translate(0, 30px); } 100% { transform: translate(0, 35.3px); } }
+/* Chute de la bille (classe posée DROP_AT = 3,5 s avant la fin du tirage, roue déjà arrêtée, voir js/roulette.js) :
+   elle quitte la piste et sautille sur les losanges en ralentissant (0 → 52 %), s'arrête au-dessus de la case du numéro
+   tiré (52 % = CATCH, 2,3 s avant la fin), puis descend tout droit dedans en 1 s, avec un petit rebond (100 % = LAND,
+   1,2 s avant la fin). 35,3 = de la piste jusqu'au milieu de la case. */
+#ball.drop { animation: ballDrop 2.3s forwards; }
+@keyframes ballDrop {
+  0% { transform: translate(0, 0); animation-timing-function: ease-in; }
+  12% { transform: translate(0, 2.5px); animation-timing-function: ease-out; }
+  22% { transform: translate(0, 1px); animation-timing-function: ease-in; }
+  34% { transform: translate(0, 5px); animation-timing-function: ease-out; }
+  44% { transform: translate(0, 3.5px); animation-timing-function: ease-in; }
+  52% { transform: translate(0, 8px); animation-timing-function: ease-in; }
+  88% { transform: translate(0, 33px); animation-timing-function: ease-out; }
+  94% { transform: translate(0, 36.6px); animation-timing-function: ease-in-out; }
+  100% { transform: translate(0, 35.3px); }
+}
 .hub { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; text-shadow: 0 .1rem .4rem #000; }
 
 /* ---- Résultat ---- */

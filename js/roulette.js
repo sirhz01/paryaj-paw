@@ -97,27 +97,35 @@ PP.ready.then(function () {
     if (on) { stopDraw(); setT(wheel.rotor, 0); setT(wheel.ball, 0); wheel.ball.style.transform = 'rotate(0deg)'; requestAnimationFrame(idleFrame); }
   }
 
-  /* Tirage, comme une roulette de casino : la roue tourne régulièrement, un tour en 4 s (WHEEL_SPEED ; la référence filmée
-     tournait en 18 s, jugé trop lent), et ne s'arrête pas ; la bille est lancée vite en sens inverse (BALL_START), ralentit sur la piste
-     jusqu'à BALL_DROP, quitte la piste DROP_AT secondes avant la fin, rebondit un instant sur les losanges, puis CATCH
-     secondes avant la fin la case du numéro tiré l'attrape : la bille tourne alors avec la roue, descend tout droit dans
-     sa case et n'en sort plus, résultat compris. À la fin du tirage, la case du numéro est en haut. Tout est calculé
-     d'après l'heure : un écran ouvert en cours de tirage ou de résultat est au bon endroit. Le début du tirage est
+  /* Tirage : la roue tourne vite (WHEEL_SPEED, un tour en 4 s) et la bille, lancée en sens inverse (BALL_START), ralentit
+     sur la piste. Pour qu'on voie bien la bille tomber, la roue ralentit à partir de WHEEL_SLOW_AT secondes avant la fin
+     et est arrêtée quand la bille quitte la piste (DROP_AT) : la bille (BALL_DROP) sautille sur les losanges en ralentissant,
+     s'arrête au-dessus de la case du numéro tiré (CATCH), puis descend tout droit dedans (LAND) et n'en bouge plus, résultat
+     compris. Elle tombe à droite, un peu sous le losange (END_ANGLE = 120°) : de la piste à la case elle reste à l'écran
+     (pendant le tirage, le haut de la piste passe sous la barre du titre et le bas sort de l'écran). Tout est
+     calculé d'après l'heure : un écran ouvert en cours de tirage ou de résultat est au bon endroit. Le début du tirage est
      caché par l'écran du logo : roue et bille y prennent leur position de départ. */
-  const WHEEL_SPEED = 90, BALL_START = 720, BALL_DROP = 216;   // degrés par seconde : roue 1 tour en 4 s, bille 2 tours/s puis 0,6
-  const DROP_AT = 3, CATCH = 2.15, DROP_ANIM_AT = 5;            // secondes avant la fin du tirage (DROP_ANIM_AT : voir #ball.drop dans le CSS)
+  const WHEEL_SPEED = 90, BALL_START = 720, BALL_DROP = 126, END_ANGLE = 120;   // degrés par seconde ; angle d'arrivée
+  const WHEEL_SLOW_AT = 9, DROP_AT = 3.5, CATCH = 2.3;   // secondes avant la fin du tirage (voir aussi #ball.drop dans le CSS)
+  const DROP_ANIM_AT = DROP_AT, LAND = 1.2;
   let drawAnim = 0;
   function stopDraw() { if (drawAnim) cancelAnimationFrame(drawAnim); drawAnim = 0; }
   /** Angles de la roue et de la bille au temps t (secondes depuis le début du tirage ; au-delà de T pendant le résultat). */
   function drawPose(k, T, t) {
-    const pocket = k * th, W = WHEEL_SPEED, B0 = BALL_START, Bd = BALL_DROP;
-    const td = Math.max(.5, T - DROP_AT), tc = Math.max(td + .3, T - CATCH), L = tc - td;
-    /* avance de la bille sur la roue : vitesse de la bille + vitesse de la roue (sens contraires), puis plus rien une fois attrapée */
-    const lead = (u) => (u <= td
-      ? (B0 + W) * u + (Bd - B0) * u * u / (2 * td)
-      : (B0 + W) * td + (Bd - B0) * td / 2 + (Bd + W) * L * (1 - Math.pow(1 - Math.min(1, (u - td) / L), 3)) / 3);
-    const r = -pocket + W * (T - t);                          // à t = T, la case du numéro est en haut
-    return { r, b: r + pocket - lead(tc) + lead(Math.min(t, tc)) };   // à partir de tc, la bille est sur sa case
+    const W = WHEEL_SPEED, B0 = BALL_START, Bd = BALL_DROP;
+    const ts = Math.max(0, T - WHEEL_SLOW_AT), td = Math.max(ts + .5, T - DROP_AT), tc = Math.max(td + .3, T - CATCH), L = tc - td, S = td - ts;
+    /* chemin parcouru par la roue : vitesse W, puis ralenti en douceur jusqu'à l'arrêt en td */
+    const wheelPath = (u) => (u <= ts ? W * u
+      : u >= td ? W * ts + W * S / 2
+      : W * ts + W * ((u - ts) + (S / Math.PI) * Math.sin(Math.PI * (u - ts) / S)) / 2);   // vitesse W·(1 + cos)/2 : de W à 0
+    /* chemin parcouru par la bille : ralentit de B0 à Bd sur la piste, puis de Bd à 0 en sautillant (td → tc) */
+    const ballPath = (u) => (u <= td
+      ? B0 * u + (Bd - B0) * u * u / (2 * td)
+      : B0 * td + (Bd - B0) * td / 2 + Bd * L * (1 - Math.pow(1 - Math.min(1, (u - td) / L), 3)) / 3);
+    const end = Math.min(t, T);
+    const r = END_ANGLE - k * th + wheelPath(T) - wheelPath(end);   // la roue tourne en sens inverse de la bille
+    const b = END_ANGLE - ballPath(tc) + ballPath(Math.min(t, tc));  // à tc la bille est au-dessus de sa case, arrêtée
+    return { r, b };
   }
   function runDraw(k, T, t0) {
     stopDraw();
@@ -193,7 +201,7 @@ PP.ready.then(function () {
         wheel.ballDot.style.animationDelay = Math.min(0, s.left - DROP_ANIM_AT) + 's';
         wheel.ballDot.classList.add('drop');
       }
-      if (s.phase === 'draw' && s.left < 1.8) wheel.ballDot.classList.add('in');
+      if (s.phase === 'draw' && s.left < LAND) wheel.ballDot.classList.add('in');
     },
   });
 });
