@@ -20,7 +20,11 @@ export interface AppConfig {
   accessTokenTtlSeconds: number;
   refreshTokenTtlDays: number;
   corsOrigins: string[];
-  trustProxy: boolean;
+  /**
+   * Nombre de proxys de confiance devant le serveur (0 : aucun). L'adresse du client, qui sert aux limites de requêtes, est lue
+   * à cette profondeur dans X-Forwarded-For : 1 derrière un nginx, 2 sur Railway, qui envoie « client, proxy de Railway ».
+   */
+  trustProxy: number;
   /** Redirige tout HTTP vers HTTPS et envoie HSTS (par défaut : en production). Derrière un proxy TLS, TRUST_PROXY=true. */
   forceHttps: boolean;
   /** Dossier du front-end de la boutique à servir avec l'API ; vide = non servi. */
@@ -42,6 +46,14 @@ export interface AppConfig {
   smtpPass: string;
   /** Compte de l'éditeur de la plateforme (une instance par exploitant) : invisible et intouchable depuis le back-office. Vide = aucun. */
   platformAdminEmail: string;
+}
+
+/** TRUST_PROXY : « true » (un proxy), « false » ou vide (aucun), ou le nombre de proxys. */
+function proxyHops(raw: string | undefined): number {
+  if (!raw || raw === 'false') return 0;
+  if (raw === 'true') return 1;
+  if (!/^[0-9]$/.test(raw)) throw new Error('TRUST_PROXY : true, false ou un nombre de proxys de 0 à 9');
+  return Number(raw);
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -88,7 +100,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     accessTokenTtlSeconds: integer('ACCESS_TOKEN_TTL_SECONDS', 900),
     refreshTokenTtlDays: integer('REFRESH_TOKEN_TTL_DAYS', 30),
     corsOrigins: (env.CORS_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean),
-    trustProxy: env.TRUST_PROXY === 'true',
+    trustProxy: proxyHops(env.TRUST_PROXY),
     forceHttps: env.FORCE_HTTPS ? env.FORCE_HTTPS === 'true' : production,
     frontDir: env.FRONT_DIR ?? '',
     withdrawalApprovalThresholdCents: integer('WITHDRAWAL_APPROVAL_THRESHOLD_CENTS', 1_000_000),

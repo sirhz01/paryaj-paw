@@ -1,3 +1,5 @@
+import express from 'express';
+import request from 'supertest';
 import { loadConfig } from './config';
 
 const SECRETS = {
@@ -43,5 +45,22 @@ describe('loadConfig : secrets de signature', () => {
   it('exige de vrais secrets en production', () => {
     expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow(/32 caractères en production/);
     expect(() => loadConfig({ NODE_ENV: 'production', ...SECRETS })).not.toThrow();
+  });
+});
+
+describe('loadConfig : proxys de confiance', () => {
+  const hops = (v?: string) => loadConfig({ NODE_ENV: 'development', ...(v === undefined ? {} : { TRUST_PROXY: v }) }).trustProxy;
+
+  it('accepte true, false ou un nombre de proxys', () => {
+    expect([undefined, '', 'false', '0', 'true', '1', '2'].map(hops)).toEqual([0, 0, 0, 0, 1, 1, 2]);
+    expect(() => hops('oui')).toThrow(/TRUST_PROXY/);
+  });
+
+  it('avec 2 proxys (Railway), l’adresse retenue est celle du client et non celle du proxy', async () => {
+    const app = express();
+    app.set('trust proxy', hops('2'));
+    app.get('/', (req, res) => void res.json({ ip: req.ip, secure: req.secure }));
+    const res = await request(app).get('/').set('X-Forwarded-For', '66.9.1.1, 152.233.1.1').set('X-Forwarded-Proto', 'https');
+    expect(res.body).toEqual({ ip: '66.9.1.1', secure: true });
   });
 });

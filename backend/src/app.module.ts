@@ -103,7 +103,7 @@ export class AppModule {
 /** Réglages HTTP communs au serveur et aux tests. */
 export function configureApp(app: INestApplication, config: AppConfig): void {
   const express = app as NestExpressApplication;
-  if (config.trustProxy) express.set('trust proxy', 1);
+  if (config.trustProxy) express.set('trust proxy', config.trustProxy);
   if (config.forceHttps) express.use(forceHttps);
   // Pas d'upgrade-insecure-requests : les écrans TV et la caisse de la boutique ouvrent le serveur en HTTP
   // sur le réseau local (http://192.168.x.x:3000), et le navigateur chercherait alors css et js en HTTPS.
