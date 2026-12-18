@@ -49,8 +49,8 @@ body.roulette {
 #rotor, #ballRot { transform-origin: 0 0; }
 #ball { transition: transform .9s cubic-bezier(.3, 1.6, .5, 1); }
 #ball.in { transform: translateY(35.3px); }
-/* Chute de la bille (classe posée CATCH = 4 s avant la fin du tirage, voir js/roulette.js) : la bille est alors arrêtée
-   au-dessus de la case du numéro tiré et tourne avec la roue ; elle tombe tout droit dedans, sans pas de côté, avec un
+/* Chute de la bille (classe posée CATCH = 4 s avant la fin du tirage, voir js/roulette.js) : roue et bille sont alors
+   arrêtées, la bille juste au-dessus de la case du numéro tiré ; elle tombe tout droit dedans, sans pas de côté, avec un
    petit rebond, et y est 1 s plus tard (LAND). 35,3 = de la piste jusqu'au milieu de la case. */
 #ball.drop { animation: ballDrop 1s forwards; }
 @keyframes ballDrop {
