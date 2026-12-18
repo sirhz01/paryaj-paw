@@ -157,8 +157,13 @@ body:not([data-phase='bet']) .promo { display: none; }
 .botbar { grid-row: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: rgba(2, 10, 28, .72); margin: 0 -1.6rem -.8rem; padding: .35rem 1.6rem; min-height: 3.1rem; }
 .bb-color { display: flex; align-items: center; gap: .8rem; }
 .bb-color .lbl { font-size: .62rem; line-height: 1.25; letter-spacing: .08em; color: #cfe3f7; }
-.cbars { display: flex; align-items: flex-end; gap: .22rem; height: 2.1rem; }
-.cbars i { display: block; width: .65rem; height: calc(var(--h) * 1%); background: var(--c); border-radius: .08rem; transition: height .4s; }
+.cbars { display: flex; align-items: flex-end; gap: .32rem; }
+/* Une colonne par couleur, de 1 rouge à 8 noir : nombre de boules sorties, jauge sur 6 (les 6 boules de la couleur), pastille numérotée. */
+.cbars .cb { display: flex; flex-direction: column; align-items: center; gap: .14rem; width: 1.1rem; }
+.cbars .cb b { font-size: .6rem; font-weight: 600; line-height: 1; color: #dbe9fa; font-variant-numeric: tabular-nums; }
+.cbars .cb i { display: block; width: .7rem; height: 1.15rem; border-radius: .1rem; background: linear-gradient(to top, var(--c) calc(var(--h) * 1%), rgba(255, 255, 255, .1) 0); box-shadow: inset 0 0 0 .06rem rgba(255, 255, 255, .2); }
+.cchip { display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 50%; font-style: normal; font-size: .62rem; font-weight: 800; line-height: 1; color: var(--t, #fff);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .4), transparent 48%), var(--c); box-shadow: 0 0 0 .07rem rgba(255, 255, 255, .4), 0 .08rem .2rem rgba(0, 0, 0, .5); }
 .bb-sum { display: flex; align-items: center; gap: .9rem; }
 .bb-sum .t { font-size: .62rem; line-height: 1.25; letter-spacing: .08em; color: #cfe3f7; text-align: right; }
 .bb-sum b { font-size: 1.7rem; font-weight: 600; }
@@ -201,12 +206,14 @@ body.luckysix #pausebar:not([hidden]) { min-height: 3.7rem; display: flex; align
 body.luckysix[data-phase='result'] .ls-colbet { display: grid; grid-row: 2; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 3rem; padding: 0 1rem 1rem; }
 .cb-t { font-size: .95rem; color: #dbe9fa; text-align: center; }
 .cb-g { display: grid; gap: .45rem; }
-.cb-r { display: grid; grid-template-columns: 1fr 1.6rem; align-items: center; gap: .5rem; font-size: .8rem; }
-.cb-r i { display: block; height: .4rem; width: calc(var(--w) * 1%); max-width: 100%; background: var(--c); border-radius: .2rem; }
+.cb-r { display: grid; grid-template-columns: 1.15rem 1fr 1.6rem; align-items: center; gap: .6rem; font-size: .8rem; }
+.cb-r .cchip { width: 1.15rem; height: 1.15rem; font-size: .64rem; }
+/* Jauge sur 6 : pleine quand les 6 boules de la couleur sont sorties ; elle part de la pastille. */
+.cb-r i { display: block; height: .45rem; border-radius: .2rem; background: linear-gradient(to right, var(--c) calc(var(--w) * 1%), rgba(255, 255, 255, .12) 0); box-shadow: inset 0 0 0 .05rem rgba(255, 255, 255, .18); }
 .cb-r b { text-align: right; font-weight: 500; }
-.cb-g.r .cb-r { grid-template-columns: 1.6rem 1fr; }
-.cb-g.r .cb-r i { order: 2; }
-.cb-g.r .cb-r b { order: 1; text-align: left; }
+.cb-g.r .cb-r { grid-template-columns: 1.6rem 1fr 1.15rem; }
+.cb-g.r .cb-r i { background: linear-gradient(to left, var(--c) calc(var(--w) * 1%), rgba(255, 255, 255, .12) 0); }
+.cb-g.r .cb-r b { text-align: left; }
 
 /* ===== Lucky X : écran des résultats (après le tirage) =====
    En haut à droite : les 50 boules par couleur (rouge, bleu, vert, jaune, mauve), foncées si tirées et pâles sinon ; en haut à gauche

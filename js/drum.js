@@ -5,7 +5,7 @@ PP.drum = function (canvas, count = 30) {
   const R = size / 2 - 8, br = 17;
   const balls = Array.from({ length: count }, (_, i) => {
     const a = Math.random() * 6.283, d = Math.random() * (R - br);
-    return { x: size / 2 + Math.cos(a) * d, y: size / 2 + Math.sin(a) * d, vx: (Math.random() - .5) * 7, vy: (Math.random() - .5) * 7, c: PP.COLORS[(i % 7) + 1] };
+    return { x: size / 2 + Math.cos(a) * d, y: size / 2 + Math.sin(a) * d, vx: (Math.random() - .5) * 7, vy: (Math.random() - .5) * 7, c: PP.COLORS[i % 7] };   // toutes les couleurs sauf le noir, peu visible dans le tambour
   });
   let running = true, speed = 1;
 

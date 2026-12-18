@@ -16,9 +16,11 @@ PP.GAMES = {
   luckyx:   { name: 'Lucky X',           ticket: 'Lucky X',          bet: 20, draw: 24, result: 8  },
 };
 
-/* Couleur d'une boule selon n % 8 (Lucky Six) : teintes foncées, bien lisibles sur l'écran TV. */
-PP.COLORS = ['#0d0f11', '#b71c1c', '#0b7a33', '#0369a1', '#93207a', '#4a2e14', '#c79a00', '#d84f00'];
-PP.COLOR_NAMES = ['Noir', 'Rouge', 'Vert', 'Bleu', 'Rose', 'Marron', 'Jaune', 'Orange'];
+/* Lucky Six : 8 couleurs, dans l'ordre 1 rouge, 2 vert, 3 bleu, 4 violet, 5 marron, 6 jaune, 7 orange, 8 noir.
+   La boule n prend la couleur (n − 1) mod 8 : 1, 9, 17, 25, 33, 41 rouges … 8, 16, 24, 32, 40, 48 noires (6 boules par couleur),
+   comme BALL_COLORS côté serveur. Teintes foncées, bien lisibles sur l'écran TV. */
+PP.COLORS = ['#b71c1c', '#0b7a33', '#0369a1', '#6a1b9a', '#6d4019', '#c79a00', '#d84f00', '#0d0f11'];
+PP.COLOR_NAMES = ['Rouge', 'Vert', 'Bleu', 'Violet', 'Marron', 'Jaune', 'Orange', 'Noir'];
 
 /* Lucky Six : 35 boules tirées sur 48. La boule n°6..35 qui complète les 6 numéros du joueur
    paie LADDER[position - 6] × la mise. Barème de l'écran de référence (10 000 à 1) ; le serveur

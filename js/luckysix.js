@@ -17,23 +17,27 @@ PP.ready.then(function () {
 
   $('pre').innerHTML = empty.repeat(5);
   $('grid').innerHTML = PP.LUCKY_LADDER.map((p) => `<div class="slot">${empty}<span class="pz">${PP.short(p)}</span></div>`).join('');
-  $('legend').innerHTML = [1, 2, 3, 4, 5, 6, 7, 0].map((n) => ballHTML(n, '').replace(/>\d+</, '><')).join('');
+  /* Les 8 couleurs dans l'ordre : boule 1 rouge, 2 vert, 3 bleu, 4 violet, 5 marron, 6 jaune, 7 orange, 8 noir (puis 9 rouge…). */
+  const COLOR_IDS = [0, 1, 2, 3, 4, 5, 6, 7];
+  const chip = (c) => `<em class="cchip" style="--c:${PP.COLORS[c]};--t:${PP.ballText(c + 1)}" title="${PP.COLOR_NAMES[c]}">${c + 1}</em>`;
+  $('legend').innerHTML = COLOR_IDS.map((c) => ballHTML(c + 1)).join('');
 
   const preEls = $('pre').children, slots = $('grid').children;
   let shown = 0, res = null, cur = '';
 
-  /* Barre du bas : paris sur la couleur (nombre de boules de chaque couleur), somme des 5 pre-numbers, pair / impair. */
-  const BAR_ORDER = [2, 1, 3, 4, 5, 6, 7, 0];
+  /* Barre du bas : paris sur la couleur (nombre de boules sorties de chaque couleur, de 1 rouge à 8 noir), somme des 5 pre-numbers, pair / impair. */
   function renderColours(n) {
     const counts = Array(8).fill(0), drawn = res ? res.draw.slice(0, n) : [];
-    drawn.forEach((x) => counts[x % 8]++);
-    $('cbars').innerHTML = BAR_ORDER.map((c) => `<i style="--c:${PP.COLORS[c]};--h:${Math.min(100, 12 + counts[c] * 14)}" title="${counts[c]}"></i>`).join('');
+    drawn.forEach((x) => counts[PP.colorIndex(x)]++);
+    $('cbars').innerHTML = COLOR_IDS.map((c) => `<span class="cb" title="${PP.COLOR_NAMES[c]} : ${counts[c]}"><b>${counts[c]}</b><i style="--c:${PP.COLORS[c]};--h:${Math.min(100, counts[c] * 100 / 6)}"></i>${chip(c)}</span>`).join('');
     const even = drawn.filter((x) => x % 2 === 0).length, odd = drawn.length - even;
     $('evenN').textContent = even; $('oddN').textContent = odd;
     $('evenBar').style.width = (even / 35 * 100) + '%'; $('oddBar').style.width = (odd / 35 * 100) + '%';
-    // Écran des résultats : barres horizontales, quatre couleurs de chaque côté du titre.
-    const rows = (list) => list.map((c) => `<div class="cb-r" title="${counts[c]}"><i style="--c:${PP.COLORS[c]};--w:${Math.min(100, counts[c] * 13)}"></i><b>${counts[c]}</b></div>`).join('');
-    $('colBet').innerHTML = `<div class="cb-g l">${rows(BAR_ORDER.slice(0, 4))}</div><div class="cb-t">Colour betting</div><div class="cb-g r">${rows(BAR_ORDER.slice(4))}</div>`;
+    // Écran des résultats : barres horizontales, 1 rouge à 4 violet à gauche du titre, 5 marron à 8 noir à droite.
+    const bar = (c) => `<i style="--c:${PP.COLORS[c]};--w:${Math.min(100, counts[c] * 100 / 6)}"></i>`;
+    const left = COLOR_IDS.slice(0, 4).map((c) => `<div class="cb-r" title="${PP.COLOR_NAMES[c]}">${chip(c)}${bar(c)}<b>${counts[c]}</b></div>`).join('');
+    const right = COLOR_IDS.slice(4).map((c) => `<div class="cb-r" title="${PP.COLOR_NAMES[c]}"><b>${counts[c]}</b>${bar(c)}${chip(c)}</div>`).join('');
+    $('colBet').innerHTML = `<div class="cb-g l">${left}</div><div class="cb-t">Colour betting</div><div class="cb-g r">${right}</div>`;
   }
   function renderSum(n) {
     if (n < 5) { $('sum').innerHTML = ''; $('info').innerHTML = ''; return; }

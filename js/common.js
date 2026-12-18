@@ -108,8 +108,9 @@
     const d = new Date(ms), p = (x) => String(x).padStart(2, '0');
     return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}` + (withSec ? ':' + p(d.getSeconds()) : '');
   };
-  PP.ballColor = (n) => PP.COLORS[n % 8];
-  PP.ballText = (n) => (n % 8 === 6 || n % 8 === 7) ? '#10161c' : '#fff';   // texte foncé sur le jaune et l'orange
+  PP.colorIndex = (n) => (((n - 1) % 8) + 8) % 8;   // Lucky Six : 0 rouge, 1 vert … 7 noir (boule 1 rouge, boule 8 noire)
+  PP.ballColor = (n) => PP.COLORS[PP.colorIndex(n)];
+  PP.ballText = (n) => (PP.colorIndex(n) === 5 || PP.colorIndex(n) === 6) ? '#10161c' : '#fff';   // texte foncé sur le jaune et l'orange
   /* Lucky X (50 boules) : 5 couleurs selon le reste de n ÷ 5 — 1 rouge, 2 bleu, 3 vert, 4 jaune, 5 mauve. */
   const LX_COLORS = { 1: '#e53935', 2: '#2740d6', 3: '#1fbf55', 4: '#f2d31b', 0: '#8e44ad' };
   PP.lxColor = (n) => LX_COLORS[n % 5];
