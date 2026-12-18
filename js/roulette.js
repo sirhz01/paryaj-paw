@@ -102,10 +102,11 @@ PP.ready.then(function () {
      en douceur à partir de WHEEL_SLOW_AT secondes avant la fin et s'arrête quand la bille tombe ; la bille finit de ralentir
      à partir de SLOW_AT (BALL_SLOW → 0) et s'arrête juste au-dessus de la case du numéro tiré. CATCH secondes avant la fin
      elle tombe tout droit dans cette case (LAND : elle y est) ; ensuite plus rien ne bouge, résultat compris : la bille ne
-     revient pas en arrière avec la roue. La chute a lieu à droite, juste sous le losange (END_ANGLE), à l'écran. Tout est
+     revient pas en arrière avec la roue. Comme avant, la chute a lieu en haut de la roue (END_ANGLE) : la bille arrive
+     du haut de l'écran dans sa case. Tout est
      calculé d'après l'heure : un écran ouvert en cours de tirage ou de résultat est au bon endroit. Le début du tirage est
      caché par l'écran du logo : roue et bille y prennent leur position de départ. */
-  const WHEEL_SPEED = 20, BALL_START = 450, BALL_SLOW = 120, END_ANGLE = 110;   // degrés par seconde ; angle de la chute
+  const WHEEL_SPEED = 20, BALL_START = 450, BALL_SLOW = 120, END_ANGLE = 0;   // degrés par seconde ; la chute se fait en haut
   const WHEEL_SLOW_AT = 8, SLOW_AT = 5.5, CATCH = 4, LAND = 3;   // secondes avant la fin du tirage (voir #ball.drop dans le CSS)
   const DROP_ANIM_AT = CATCH;
   let drawAnim = 0;
