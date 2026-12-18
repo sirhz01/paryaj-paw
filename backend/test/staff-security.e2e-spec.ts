@@ -51,6 +51,14 @@ describe('sécurité du back-office : blocage, révocation, caisse liée (e2e)',
     await login('bloque@test.local').expect(200);
   });
 
+  it('accepte le mot de passe entouré d’espaces tapés par erreur, pas un autre mot de passe ni la casse changée', async () => {
+    await createStaff(db, { email: 'espace@test.local', role: 'cashier', password: PASSWORD });
+    await login('espace@test.local', PASSWORD + ' ').expect(200);
+    await login('espace@test.local', '  ' + PASSWORD).expect(200);
+    await login('espace@test.local', PASSWORD.toUpperCase()).expect(401);
+    await login('espace@test.local', '   ').expect(401);
+  });
+
   it('un succès remet le compteur d’échecs à zéro', async () => {
     await createStaff(db, { email: 'zero@test.local', role: 'cashier', password: PASSWORD });
     await login('zero@test.local', 'mauvais').expect(401);

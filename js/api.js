@@ -196,7 +196,7 @@
     NETWORK: 'Serveur injoignable.',
     UNAUTHORIZED: 'Session expirée : se reconnecter.',
     FORBIDDEN: 'Action non autorisée pour ce compte.',
-    INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect. Vérifiez l’adresse e-mail lettre par lettre.',
+    INVALID_CREDENTIALS: 'E-mail ou mot de passe incorrect. Le mot de passe se tape exactement comme il a été créé : majuscules et minuscules comptent (vérifiez la touche Verr. Maj). Sinon, le responsable peut le changer dans l’administration.',
     INVALID_TOTP: 'Code à 6 chiffres incorrect ou déjà utilisé.',
     INVALID_BET: 'Mise invalide.',
     STAKE_TOO_LOW: 'Mise trop basse.',

@@ -21,6 +21,26 @@ PP.ready.then(function () {
   const canEdit = () => role === 'super_admin';
   const flash = (el, text, ok) => { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); };
   const HISTORY = { CANNOT_DELETE_SELF: 'Vous ne pouvez pas supprimer votre propre compte.' };
+  /* Mot de passe saisi par le responsable : sans espace avant/après ; rappel du mot de passe exact une fois enregistré
+     (un téléphone qui met une majuscule au début, « Shilove123 » au lieu de « shilove123 », empêchait la connexion). */
+  const cleanPass = (v) => String(v || '').trim();
+  const savedPass = (p) => ` Mot de passe enregistré : « ${p} » — à taper exactement ainsi (majuscules et minuscules comptent).`;
+  const askPassword = (email) => new Promise((resolve) => {
+    const d = $('pwDlg'), input = $('pwDlgIn');
+    $('pwDlgWho').textContent = email; input.value = ''; $('pwDlgMsg').textContent = '';
+    let settled = false;
+    const done = (v) => { if (settled) return; settled = true; if (d.open) d.close(); resolve(v); };
+    $('pwDlgForm').onsubmit = (e) => {
+      e.preventDefault();
+      const v = cleanPass(input.value);
+      if (v.length < 8) { $('pwDlgMsg').textContent = '8 caractères minimum.'; $('pwDlgMsg').className = 'msg err'; return; }
+      done(v);
+    };
+    $('pwDlgCancel').onclick = () => done(null);
+    d.oncancel = () => done(null);
+    d.onclose = () => done(null);
+    d.showModal(); input.focus();
+  });
   const errorText = (e) => HISTORY[e.code] || (e.code === 'INVALID_SETTINGS' && e.body.errors ? e.body.errors.join(' · ') : A.message(e));
 
   /* ---------- Connexion ---------- */
@@ -391,9 +411,10 @@ PP.ready.then(function () {
   $('cashForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      const r = await A.call('POST', '/admin/cashiers', { email: $('cEmail').value.trim(), password: $('cPass').value, terminal: $('cTerm').value || undefined });
+      const pass = cleanPass($('cPass').value);
+      const r = await A.call('POST', '/admin/cashiers', { email: $('cEmail').value.trim(), password: pass, terminal: $('cTerm').value || undefined });
       const totp = PP.STAFF_TOTP && r.totpSecret ? ` Code d’authentification à configurer dans son application : ${r.totpSecret}` : '';
-      flash($('cashMsg'), 'Caissier créé (bloqué). Cliquez « Autoriser » pour lui ouvrir l’accès.' + totp, true);
+      flash($('cashMsg'), 'Caissier créé (bloqué). Cliquez « Autoriser » pour lui ouvrir l’accès.' + savedPass(pass) + totp, true);
       $('cEmail').value = ''; $('cPass').value = '';
       loadCashiers();
     } catch (err) { flash($('cashMsg'), err.code === 'EMAIL_TAKEN' ? 'Cet e-mail est déjà utilisé.' : errorText(err), false); }
@@ -416,9 +437,10 @@ PP.ready.then(function () {
   $('admForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      const r = await A.call('POST', '/admin/admins', { email: $('aEmail').value.trim(), password: $('aPass').value, role: $('aRole').value });
+      const pass = cleanPass($('aPass').value);
+      const r = await A.call('POST', '/admin/admins', { email: $('aEmail').value.trim(), password: pass, role: $('aRole').value });
       const totp = PP.STAFF_TOTP && r.totpSecret ? ` Code d’authentification à configurer dans son application : ${r.totpSecret}` : '';
-      flash($('admMsg'), 'Administrateur ajouté : il peut se connecter tout de suite.' + totp, true);
+      flash($('admMsg'), 'Administrateur ajouté : il peut se connecter tout de suite.' + savedPass(pass) + totp, true);
       $('aEmail').value = ''; $('aPass').value = '';
       loadAdmins();
     } catch (err) { flash($('admMsg'), err.code === 'EMAIL_TAKEN' ? 'Cet e-mail est déjà utilisé.' : err.code === 'VALIDATION_ERROR' ? 'E-mail ou mot de passe trop faible (8 caractères minimum, évitez les suites et les mots courants).' : errorText(err), false); }
@@ -432,10 +454,10 @@ PP.ready.then(function () {
         await A.call('DELETE', `/admin/admins/${id}`);
         flash($('admMsg'), email + ' supprimé.', true);
       } else if (b.dataset.act === 'pass') {
-        const pass = prompt('Nouveau mot de passe pour ' + email + ' (8 caractères minimum) :');
+        const pass = await askPassword(email);
         if (!pass) return;
         await A.call('PATCH', `/admin/admins/${id}/password`, { password: pass });
-        flash($('admMsg'), `Mot de passe de ${email} changé ; ses sessions sont coupées.`, true);
+        flash($('admMsg'), `Mot de passe de ${email} changé ; ses sessions sont coupées.` + savedPass(pass), true);
       } else {
         await A.call('PATCH', `/admin/admins/${id}/access`, { active: b.dataset.act === 'allow' });
         flash($('admMsg'), b.dataset.act === 'allow' ? email + ' est autorisé.' : email + ' est bloqué ; sa session est coupée.', true);
@@ -493,10 +515,10 @@ PP.ready.then(function () {
         await A.call('PATCH', `/admin/cashiers/${id}/access`, { active: act === 'allow' });
         flash($('cashMsg'), `${email} ${act === 'allow' ? 'autorisé' : 'bloqué'}.`, true);
       } else {
-        const pass = prompt(`Nouveau mot de passe pour ${email} (8 caractères minimum) :`);
+        const pass = await askPassword(email);
         if (!pass) return;
         await A.call('PATCH', `/admin/cashiers/${id}/password`, { password: pass });
-        flash($('cashMsg'), `Mot de passe de ${email} changé ; ses sessions sont coupées.`, true);
+        flash($('cashMsg'), `Mot de passe de ${email} changé ; ses sessions sont coupées.` + savedPass(pass), true);
       }
       loadCashiers();
     } catch (err) { flash($('cashMsg'), errorText(err), false); if (act === 'del') alert('Suppression impossible : ' + errorText(err)); }

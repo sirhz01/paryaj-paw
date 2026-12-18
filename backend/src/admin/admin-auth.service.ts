@@ -47,7 +47,9 @@ export class AdminAuthService {
     const staff = rows[0];
     if (staff?.locked) throw new AppError('ACCOUNT_LOCKED', HttpStatus.TOO_MANY_REQUESTS, { minutes: LOCK_MINUTES });
     this.dummyHash ??= argon2.hash('dummy-password', { type: argon2.argon2id });
-    const valid = await argon2.verify(staff?.password_hash ?? (await this.dummyHash), password);
+    let valid = await argon2.verify(staff?.password_hash ?? (await this.dummyHash), password);
+    // Espace tapé par erreur avant ou après le mot de passe (clavier de téléphone, copier-coller) : on réessaie sans.
+    if (staff && !valid && password.trim() !== password && password.trim()) valid = await argon2.verify(staff.password_hash, password.trim());
     if (!staff || !valid) {
       if (staff) await this.recordFailure(staff.id, 'password');
       throw new AppError('INVALID_CREDENTIALS', HttpStatus.UNAUTHORIZED);

@@ -140,8 +140,9 @@
     <form class="card" id="loginForm">
       <img class="logo" src="assets/logo.jpg" alt="La Référence Paryaj Paw">
       <h2>Connexion caissier</h2>
-      <label>E-mail<input id="lgEmail" type="email" autocomplete="username" required></label>
-      <label>Mot de passe<input id="lgPass" type="password" autocomplete="current-password" required></label>
+      <label>E-mail<input id="lgEmail" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <label>Mot de passe<span class="pwrow"><input id="lgPass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="button" class="pwshow" id="lgShow" aria-controls="lgPass">Afficher</button></span></label>
+      <div class="caps hidden" id="lgCaps">Touche Verr. Maj activée : les lettres sortent en MAJUSCULES et le mot de passe ne sera pas reconnu.</div>
       <label>Code d'authentification (6 chiffres)<input id="lgCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
       <div class="msg" id="lgMsg"></div>
       <button class="primary" type="submit">Se connecter</button>

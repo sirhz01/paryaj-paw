@@ -214,8 +214,8 @@
         <p class="hint">Ajoutez une personne qui pourra se connecter à cette administration avec son <b>e-mail</b> et son <b>mot de passe</b>.
           <b>Accès complet</b> = comme vous (réglages, taux, caissiers). <b>Consultation</b> = voit les rapports et les réglages sans rien pouvoir modifier.</p>
         <form id="admForm" class="cashnew">
-          <label>E-mail <input type="email" id="aEmail" autocomplete="off" required></label>
-          <label>Mot de passe <input type="text" id="aPass" autocomplete="off" minlength="8" placeholder="8 caractères minimum" required></label>
+          <label>E-mail <input type="email" id="aEmail" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+          <label>Mot de passe <input type="text" id="aPass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="8" placeholder="8 caractères minimum" required></label>
           <label>Accès <select id="aRole"><option value="super_admin">Accès complet</option><option value="auditor">Consultation seulement</option></select></label>
           <button class="primary" type="submit">Ajouter l’administrateur</button>
         </form>
@@ -228,8 +228,8 @@
           Un caissier ne peut se connecter que si vous l’avez <b>autorisé</b> : créez le compte, cliquez
           « Autoriser » quand il prend son service, puis « Bloquer » quand il a fini — sa session est coupée aussitôt.</p>
         <form id="cashForm" class="cashnew">
-          <label>E-mail <input type="email" id="cEmail" autocomplete="off" required></label>
-          <label>Mot de passe <input type="text" id="cPass" autocomplete="off" minlength="8" placeholder="8 caractères minimum" required></label>
+          <label>E-mail <input type="email" id="cEmail" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+          <label>Mot de passe <input type="text" id="cPass" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="8" placeholder="8 caractères minimum" required></label>
           <label>Caisse attribuée <select id="cTerm"></select></label>
           <button class="primary" type="submit">Créer le caissier</button>
         </form>
@@ -237,6 +237,16 @@
         <table class="tbl" id="cashTbl"></table>
       </div>
     </section>
+    <!-- Nouveau mot de passe : fenêtre à la place de prompt(), sans majuscule ni correction automatique du téléphone. -->
+    <dialog class="pwdlg" id="pwDlg">
+      <form id="pwDlgForm">
+        <h3>Nouveau mot de passe</h3>
+        <p class="hint">Pour <b id="pwDlgWho"></b>. Il devra le taper exactement ainsi : majuscules et minuscules comptent.</p>
+        <label>Nouveau mot de passe <input type="text" id="pwDlgIn" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="8" placeholder="8 caractères minimum" required></label>
+        <div class="msg" id="pwDlgMsg"></div>
+        <div class="pwdlg-acts"><button type="button" class="ghost" id="pwDlgCancel">Annuler</button><button class="primary" type="submit">Enregistrer</button></div>
+      </form>
+    </dialog>
   </main>
 
   <div class="login" id="login">

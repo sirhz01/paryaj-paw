@@ -104,13 +104,18 @@ PP.ready.then(function () {
     lockTerminal(null); needLogin();
   });
   $('ccCancel').addEventListener('click', () => $('cashClose').classList.add('hidden'));
+  /* Mot de passe : « Afficher » pour vérifier ce qu'on tape (majuscules, clavier), et alerte quand Verr. Maj est active. */
+  const showPass = (on) => { $('lgPass').type = on ? 'text' : 'password'; $('lgShow').textContent = on ? 'Masquer' : 'Afficher'; };
+  $('lgShow').addEventListener('click', () => { showPass($('lgPass').type === 'password'); $('lgPass').focus(); });
+  const capsCheck = (e) => { if (e.getModifierState) $('lgCaps').classList.toggle('hidden', !e.getModifierState('CapsLock')); };
+  ['keydown', 'keyup'].forEach((t) => { $('lgPass').addEventListener(t, capsCheck); $('lgEmail').addEventListener(t, capsCheck); });
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('lgMsg').textContent = ''; $('lgMsg').className = 'msg';
     try {
       const session = await PP.api.login($('lgEmail').value, $('lgPass').value, $('lgCode').value);
       lockTerminal(session.terminal);
-      $('lgPass').value = ''; $('lgCode').value = '';
+      $('lgPass').value = ''; $('lgCode').value = ''; showPass(false); $('lgCaps').classList.add('hidden');
       $('login').classList.add('hidden');
       renderHistory();
       askOpeningCash();
