@@ -43,24 +43,24 @@ td,th{vertical-align:top}
 <p>Chaque mise est envoyée au serveur sous la forme d'une <b>clé</b> ; le serveur la valide (<i>rouletteKeyNumbers</i>) et énumère les numéros couverts. Une clé invalide (ex. <tt>n:37</tt>, <tt>st:2</tt>, <tt>col:4</tt>) est refusée.</p>
 <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
 <tr><th style="background:#14285f;color:#fff;text-align:left" width="34%">Type de mise</th><th style="background:#14285f;color:#fff;text-align:left" width="20%">Clé</th><th style="background:#14285f;color:#fff;text-align:left" width="12%">Cases couvertes</th><th style="background:#14285f;color:#fff;text-align:left" width="14%">Cote</th><th style="background:#14285f;color:#fff;text-align:left" width="20%">RTP de la mise</th></tr>
-<tr><td>Pari simple (numéro plein)</td><td><tt>n:17</tt><br>code TV <b>17</b></td><td>1</td><td>3,8 ×</td><td>10 %</td></tr>
-<tr><td>Cheval (2 numéros voisins)</td><td><tt>sp:1-4</tt><br>code TV <b>1S4</b></td><td>2</td><td>1,9 ×</td><td>10 %</td></tr>
-<tr><td>Street (3 numéros en ligne)</td><td><tt>st:19</tt><br>code TV <b>S21</b></td><td>3</td><td>1,27 ×</td><td>10,03 %</td></tr>
-<tr><td>Trio du zéro : 0-1-2 ou 00-2-3</td><td><tt>st:0, st:00</tt><br>code TV <b>T1, T3</b></td><td>3</td><td>1,27 ×</td><td>10,03 %</td></tr>
-<tr><td>Carré (4 numéros)</td><td><tt>co:1</tt><br>code TV <b>C5</b></td><td>4</td><td>1,1 ×</td><td>11,58 %</td></tr>
-<tr><td>Six lignes (6 numéros)</td><td><tt>six:31</tt><br>code TV <b>SL33</b></td><td>6</td><td>1,1 ×</td><td>17,37 %</td></tr>
-<tr><td>Colonne (12 numéros)</td><td><tt>col:2</tt><br>code TV <b>H2</b></td><td>12</td><td>1,1 ×</td><td>34,74 %</td></tr>
-<tr><td>Douzaine (12 numéros)</td><td><tt>doz:3</tt><br>code TV <b>D3</b></td><td>12</td><td>1,1 ×</td><td>34,74 %</td></tr>
-<tr><td>Chance simple : rouge, noir, pair, impair, manque 1-18, passe 19-36</td><td><tt>red, black, even, odd, low, high</tt><br>code TV <b>R, B, E, O, L, H</b></td><td>18</td><td>1,1 ×</td><td>52,11 %</td></tr>
-<tr><td>Top line (0, 00, 1, 2, 3)</td><td><tt>basket</tt><br>code TV <b>B1</b></td><td>5</td><td>1,1 ×</td><td>14,47 %</td></tr></table>
+<tr><td>Pari simple (numéro plein)</td><td><tt>n:17</tt><br>code TV <b>17</b></td><td>1</td><td>36 ×</td><td>94,74 %</td></tr>
+<tr><td>Cheval (2 numéros voisins)</td><td><tt>sp:1-4</tt><br>code TV <b>1S4</b></td><td>2</td><td>18 ×</td><td>94,74 %</td></tr>
+<tr><td>Street (3 numéros en ligne)</td><td><tt>st:19</tt><br>code TV <b>S21</b></td><td>3</td><td>12 ×</td><td>94,74 %</td></tr>
+<tr><td>Trio du zéro : 0-1-2 ou 00-2-3</td><td><tt>st:0, st:00</tt><br>code TV <b>T1, T3</b></td><td>3</td><td>12 ×</td><td>94,74 %</td></tr>
+<tr><td>Carré (4 numéros)</td><td><tt>co:1</tt><br>code TV <b>C5</b></td><td>4</td><td>9 ×</td><td>94,74 %</td></tr>
+<tr><td>Six lignes (6 numéros)</td><td><tt>six:31</tt><br>code TV <b>SL33</b></td><td>6</td><td>6 ×</td><td>94,74 %</td></tr>
+<tr><td>Colonne (12 numéros)</td><td><tt>col:2</tt><br>code TV <b>H2</b></td><td>12</td><td>3 ×</td><td>94,74 %</td></tr>
+<tr><td>Douzaine (12 numéros)</td><td><tt>doz:3</tt><br>code TV <b>D3</b></td><td>12</td><td>3 ×</td><td>94,74 %</td></tr>
+<tr><td>Chance simple : rouge, noir, pair, impair, manque 1-18, passe 19-36</td><td><tt>red, black, even, odd, low, high</tt><br>code TV <b>R, B, E, O, L, H</b></td><td>18</td><td>2 ×</td><td>94,74 %</td></tr>
+<tr><td>Top line (0, 00, 1, 2, 3)</td><td><tt>basket</tt><br>code TV <b>B1</b></td><td>5</td><td>7 ×</td><td>92,11 %</td></tr></table>
 <h2>5. Calcul du gain</h2>
 <pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">gain (centimes) = arrondi( mise (centimes) × cote )   si le numéro tiré est couvert par la clé
 gain = 0                                                      sinon</pre>
-<p>Exemple : 100 HTG sur le 17 (cote 3,8) → si le 17 sort, gain 380 HTG (mise comprise dans le coefficient). 100 HTG sur « rouge » (cote 1,1) → 110 HTG si le numéro tiré est rouge, 0 si noir, 0 ou 00.</p>
+<p>Exemple : 100 HTG sur le 17 (cote 36) → si le 17 sort, gain 3 600 HTG (mise comprise dans le coefficient). 100 HTG sur « rouge » (cote 2) → 200 HTG si le numéro tiré est rouge, 0 si noir, 0 ou 00.</p>
 <h2>6. RTP (retour au joueur)</h2>
-<p>RTP d'une mise = cote × (cases couvertes) / 38. Le RTP visé est un <b>réglage de l'administration</b> (actuellement 10 %) : les cotes sont alors calculées automatiquement par <i>rouletteOddsForRtp</i> :</p>
+<p>RTP d'une mise = cote × (cases couvertes) / 38. Le RTP visé est un <b>réglage de l'administration</b> (actuellement 94,74 %) : les cotes sont alors calculées automatiquement par <i>rouletteOddsForRtp</i> :</p>
 <pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">cote = arrondi( RTP visé / 100 × 38 / cases couvertes , 2 décimales ), au moins 1,1</pre>
-<p>Depuis le 19 décembre 2026, le RTP visé est de <b>10 %</b> (choix de l'exploitant) : la boutique garde environ 90 % en moyenne. La cote n'est jamais inférieure à <b>1,1</b>, pour qu'une mise gagnante rende toujours plus que la mise : les mises qui couvrent 4 numéros et plus paient donc 1,1, avec un RTP plus élevé (voir le tableau), jusqu'à 52,11 % pour les chances simples. À 94,74 %, on retrouve les cotes internationales de l'American Roulette (numéro plein 36, chances simples 2, top line 7).</p>
+<p>À 94,74 %, les cotes sont les <b>cotes internationales</b> de l'American Roulette : pari simple 36 (35 contre 1), cheval 18 (17 contre 1), street et trios 12 (11 contre 1), carré 9 (8 contre 1), six lignes 6 (5 contre 1), colonne et douzaine 3 (2 contre 1), chances simples 2 (1 contre 1). La boutique garde 5,26 % en moyenne (c'est l'effet des cases 0 et 00), 7,89 % sur le top line, qui paie 7 (6 contre 1) comme dans les casinos.</p>
 <h2>7. Écran TV</h2>
 <ul><li><b>Mises</b> : tapis à gauche ; dessous, un bandeau passe en revue chaque mise précise avec son code et sa cote (« WAGER X »), toujours dans le même ordre : pari simple, colonnes, douzaines, chances simples, chevaux, streets, carrés, six lignes, trios, top line ; le top line B1 finit avec les mises (environ 3 s par mise, exemples différents à chaque tour, les mêmes sur tous les écrans). Les cases de la mise sont éclairées sur le tapis. Compte à rebours, « Latest results ».</li>
 <li><b>Roue des statistiques</b> (à droite pendant les mises), calculée sur les <b>400 derniers tirages</b> et mise à jour après chaque tirage : sous chaque case, le nombre de fois que ce numéro est sorti ; une barre par case, du disque central vers ce chiffre, d'autant plus longue que le numéro est sorti souvent (la plus longue = le numéro le plus sorti) ; sa couleur donne son rang : rouge = le plus sorti, orange = numéros chauds, jaune = moyens, vert = froids, bleu = le moins sorti. Autour de la roue : la part de ces 400 tirages par catégorie (zéro, douzaines, 1-18 et 19-36, rouge et noir, impair et pair). Pendant le tirage, la roue reprend son aspect bois.</li>

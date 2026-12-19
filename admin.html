@@ -134,13 +134,13 @@
         <p class="hint">Un coefficient de 19 veut dire : mise de 100 HTG → gain de 1 900 HTG. Laisser vide ou 0 = pas de gain. Le serveur refuse tout taux qui rend plus de 100 % aux joueurs.</p>
         <h3>Roulette américaine : RTP visé</h3>
         <div class="filters">
-          <label>RTP visé (%) <input type="number" id="rouletteRtp" min="1" max="100" step="0.01" value="10"></label>
+          <label>RTP visé (%) <input type="number" id="rouletteRtp" min="1" max="100" step="0.01" value="94.74"></label>
         </div>
         <p class="hint"><b>94,74 % = cotes internationales</b> : numéro plein 36 (35 contre 1), cheval 18, street 12, carré 9, six lignes 6, colonne et douzaine 3, chances simples 2, top line 7 (6 contre 1). Toute autre valeur change les cotes (ex. 94,7 % → numéro plein 35,99).<br>Le serveur calcule les cotes de toutes les mises (cote = RTP × 38 ÷ cases couvertes, jamais moins de 1,1 pour qu’une mise gagnante rende toujours plus que la mise). Le tirage ne change pas : chaque case garde 1 chance sur 38. S’applique aux nouveaux tickets seulement ; les tickets déjà vendus gardent leur cote.</p>
         <div id="rouletteOdds" class="hint"></div>
         <h3>Keno : numéros choisis × numéros trouvés</h3>
         <div class="filters">
-          <label>RTP visé (%) <input type="number" id="kenoRtp" min="1" max="99" step="0.1" value="10"></label>
+          <label>RTP visé (%) <input type="number" id="kenoRtp" min="1" max="99" step="0.1" value="45"></label>
           <button type="button" class="ghost" id="kenoAuto">Calculer les taux standard automatiquement</button>
         </div>
         <p class="hint">Les taux sont calculés d’après la probabilité exacte de chaque résultat (20 numéros tirés sur 80), comme pour la roulette. Les changements sont enregistrés automatiquement.</p>
@@ -154,7 +154,7 @@
       </form>
       <div class="card">
         <h2>Retour au joueur (RTP) par ligne</h2>
-        <p class="hint">Politique actuelle de l’exploitant : 10 % de retour (la maison garde 90 % en moyenne). Exceptions, car une mise gagnante paie au moins 1,1 : à la roulette, carré 11,58 %, top line 14,47 %, six lignes 17,37 %, colonne et douzaine 34,74 %, chances simples (rouge, noir, pair…) 52,11 % ; Keno 1 numéro, 27,5 %. En rouge : au-dessus de 100 % (refusé).</p>
+        <p class="hint">Cotes en vigueur depuis le 19 décembre 2026 : roulette 94,74 % (cotes internationales, numéro plein 36 ; top line 92,11 %), Keno environ 45 %, Lucky Six 85,87 %, Lucky X environ 90 %. En rouge : au-dessus de 100 % (refusé).</p>
         <table class="tbl" id="rtpTbl"></table>
       </div>
     </section>

@@ -87,9 +87,9 @@ describe('Boutique (e2e)', () => {
       expect(res.body.timings.roulette).toEqual({ bet: 25, draw: 11, result: 8 });
       expect(res.body.grids.luckysix).toMatchObject({ max: 48, min: 6, maxPick: 6, drawn: 35 });
       expect(res.body.stakesCents).toEqual([2500, 5000, 10000, 25000, 50000, 100000]);
-      expect(res.body.paytables.keno['9']['9']).toBe(1200); // migration 038 (RTP 10 % sur les quatre jeux)
-      expect(res.body.paytables.luckyx.ladders['1']).toEqual([2, 1, 1, 1]); // migration 038 : gain selon le rang de la dernière boule
-      expect(res.body.paytables.roulette.odds.n).toBe(3.8); // migration 038
+      expect(res.body.paytables.keno['9']['9']).toBe(4860); // migration 029 (Keno, RTP 45 %)
+      expect(res.body.paytables.luckyx.ladders['1']).toEqual([9, 8, 7, 6, 5, 4, 3, 2, 1]); // migration 027 : gain selon le rang de la dernière boule
+      expect(res.body.paytables.roulette.odds.n).toBe(36); // migration 026
       expect(res.body.wheelOrder).toHaveLength(38);
       expect(res.body.serverTime).toBe(now);
     });
@@ -264,9 +264,9 @@ describe('Boutique (e2e)', () => {
       expect(res.body).toMatchObject({ game: 'roulette', day: DAY, round: 12, terminal: 'CAISSE #1', status: 'pending', stakeCents: 22500 });
       expect(res.body.id).toMatch(/^[A-HJ-NP-Z2-9]{9}$/);
       expect(res.body.lines).toEqual([
-        { key: 'n:17', label: 'Pari simple', picks: ['17'], odds: 3.8, stakeCents: 15000, possibleCents: 57000 },
-        { key: 'doz:2', label: 'Douzaine 2', picks: ['DOUZAINE 2'], odds: 1.1, stakeCents: 2500, possibleCents: 2750 },
-        { key: 'red', label: 'Rouge', picks: ['ROUGE'], odds: 1.1, stakeCents: 5000, possibleCents: 5500 },
+        { key: 'n:17', label: 'Pari simple', picks: ['17'], odds: 36, stakeCents: 15000, possibleCents: 540000 },
+        { key: 'doz:2', label: 'Douzaine 2', picks: ['DOUZAINE 2'], odds: 3, stakeCents: 2500, possibleCents: 7500 },
+        { key: 'red', label: 'Rouge', picks: ['ROUGE'], odds: 2, stakeCents: 5000, possibleCents: 10000 },
       ]);
     });
 
@@ -278,7 +278,7 @@ describe('Boutique (e2e)', () => {
       expect(again.body.id).toBe(first.body.id);
       const { rows } = await db.query('SELECT count(*)::int AS n FROM shop_tickets WHERE idempotency_key = $1', ['meme-vente-001']);
       expect(rows[0]).toEqual({ n: 1 });
-      expect(first.body.lines[0]).toMatchObject({ label: 'Keno 3 numéros', picks: [1, 2, 3], odds: 7.2, possibleCents: 36000 });
+      expect(first.body.lines[0]).toMatchObject({ label: 'Keno 3 numéros', picks: [1, 2, 3], odds: 17.9, possibleCents: 89500 });
     });
 
     it('refuse les mises invalides avec un code', async () => {
@@ -352,10 +352,10 @@ describe('Boutique (e2e)', () => {
       const t = await winningTicket(2500);
       at(21, 36);
       const view = await ticket(t.id).expect(200);
-      expect(view.body).toMatchObject({ status: 'won', winCents: 9500 });
+      expect(view.body).toMatchObject({ status: 'won', winCents: 90000 });
 
       const paid = await pay(t.id).expect(200);
-      expect(paid.body).toMatchObject({ status: 'paid', payoutCents: 9500, paidTerminal: 'CAISSE #1' });
+      expect(paid.body).toMatchObject({ status: 'paid', payoutCents: 90000, paidTerminal: 'CAISSE #1' });
       const again = await pay(t.id).expect(409);
       expect(again.body.code).toBe('ALREADY_PAID');
       const { rows } = await db.query('SELECT count(*)::int AS n FROM shop_payouts WHERE ticket_id = $1', [t.id]);
@@ -381,7 +381,7 @@ describe('Boutique (e2e)', () => {
       await pay(res.body.id).expect(409).expect((r) => expect(r.body.code).toBe('TICKET_LOST'));
     });
 
-    // Roulette à 3,8× : 40 000 de mise sur le numéro gagnant donnent 152 000 de gain.
+    // Roulette à 36× : 40 000 de mise sur le numéro gagnant donnent 1 440 000 de gain.
     // Ce montant est sous le seuil d'approbation de 1 000 000 (plafond de ticket 2 000 000) : on abaisse le seuil le temps du test.
     it('un gros gain demande un responsable', async () => {
       const current = (await api().get('/api/v1/admin/shop/settings').set(auth(admin)).expect(200)).body.settings;
@@ -394,8 +394,8 @@ describe('Boutique (e2e)', () => {
         const t = await winningTicket(40000);
         at(24, 36);
         const refused = await pay(t.id).expect(403);
-        expect(refused.body).toMatchObject({ code: 'APPROVAL_REQUIRED', amountCents: 152_000 });
-        await pay(t.id, admin).expect(200).expect((r) => expect(r.body.payoutCents).toBe(152_000));
+        expect(refused.body).toMatchObject({ code: 'APPROVAL_REQUIRED', amountCents: 1_440_000 });
+        await pay(t.id, admin).expect(200).expect((r) => expect(r.body.payoutCents).toBe(1_440_000));
       } finally {
         await setThreshold(input.approvalThresholdCents);
       }
@@ -429,7 +429,7 @@ describe('Boutique (e2e)', () => {
       at(30, 40);
       expect(await rounds.settleDue()).toBeGreaterThanOrEqual(1);
       const { rows } = await db.query('SELECT win_cents FROM shop_ticket_results WHERE ticket_id = $1', [t.id]);
-      expect(rows).toEqual([{ win_cents: 9500 }]);
+      expect(rows).toEqual([{ win_cents: 90000 }]);
       expect(await rounds.settleDue()).toBe(0);
     });
 
@@ -483,7 +483,7 @@ describe('Boutique (e2e)', () => {
     it('paramètres : le RTP de chaque ligne est publié, une ligne > 100 % est refusée', async () => {
       const res = await api().get('/api/v1/admin/shop/settings').set(auth(admin)).expect(200);
       const keno2 = res.body.rtp.find((r: { game: string; line: string }) => r.game === 'keno' && r.line === '2 numéros');
-      expect(keno2.rtpPercent).toBeGreaterThan(5); // RTP ~10 % : avantage maison de 90 % (migration 038)
+      expect(keno2.rtpPercent).toBeGreaterThan(10); // RTP ~15 % depuis le choix d'avantage maison de 85 % (migration 024)
       expect(keno2.rtpPercent).toBeLessThanOrEqual(100);
 
       const { version: _v, createdAt: _c, ...input } = res.body.settings;
@@ -640,21 +640,21 @@ describe('Boutique (e2e)', () => {
       // Tour 1 terminé : seul son gain est payable, il reste 2 tours.
       at(60, 40);
       const v1 = await ticket(b.id).expect(200);
-      expect(v1.body).toMatchObject({ status: 'won', winCents: 9500 });
-      expect(v1.body.bundle).toMatchObject({ payableCents: 9500, pendingRounds: 2 });
-      expect((await pay(b.id).expect(200)).body.payoutCents).toBe(9500);
+      expect(v1.body).toMatchObject({ status: 'won', winCents: 90000 });
+      expect(v1.body.bundle).toMatchObject({ payableCents: 90000, pendingRounds: 2 });
+      expect((await pay(b.id).expect(200)).body.payoutCents).toBe(90000);
       await pay(b.id).expect(409).expect((r) => expect(r.body.code).toBe('ROUND_PENDING'));
 
       // Tour 2 (mise doublée) : le gain double ; un ticket d'un tour suivant se règle avec la même fiche.
       at(61, 40);
       const v2 = await ticket(b.id).expect(200);
-      expect(v2.body).toMatchObject({ status: 'won', winCents: 19000 });
-      expect((await pay(b.id).expect(200)).body.payoutCents).toBe(19000);
+      expect(v2.body).toMatchObject({ status: 'won', winCents: 180000 });
+      expect((await pay(b.id).expect(200)).body.payoutCents).toBe(180000);
 
       at(62, 40);
-      expect((await pay(b.id).expect(200)).body.payoutCents).toBe(9500);
+      expect((await pay(b.id).expect(200)).body.payoutCents).toBe(90000);
       const done = await ticket(b.id).expect(200);
-      expect(done.body).toMatchObject({ status: 'paid', winCents: 9500 + 19000 + 9500 });
+      expect(done.body).toMatchObject({ status: 'paid', winCents: 90000 + 180000 + 90000 });
       await pay(b.id).expect(409).expect((r) => expect(r.body.code).toBe('ALREADY_PAID'));
       // Chaque tour n'a été payé qu'une fois.
       const paid = await db.query('SELECT count(*)::int AS n FROM shop_payouts WHERE ticket_id IN (SELECT id FROM shop_tickets WHERE bundle_id = $1)', [b.id]);
@@ -698,13 +698,13 @@ describe('Boutique (e2e)', () => {
   });
 
   describe('roulette : RTP visé réglé dans l administration', () => {
-    it('la migration 038 pose 10 % ; changer la cible recalcule les cotes pour les ventes suivantes seulement', async () => {
+    it('la migration 026 pose 94,74 % ; changer la cible recalcule les cotes pour les ventes suivantes seulement', async () => {
       at(50, 2);
       const before = await sell(cashier, { game: 'roulette', lines: [{ key: 'n:17', stakeCents: 2500 }] }).expect(201);
-      expect(before.body.lines[0].odds).toBe(3.8);
+      expect(before.body.lines[0].odds).toBe(36);
 
       const res = await api().get('/api/v1/admin/shop/settings').set(auth(admin)).expect(200);
-      expect(res.body.settings.paytables.roulette).toMatchObject({ targetRtp: 10 });
+      expect(res.body.settings.paytables.roulette).toMatchObject({ targetRtp: 94.74 });
       const { version: _v, createdAt: _c, ...input } = res.body.settings;
 
       await api().put('/api/v1/admin/shop/settings').set(auth(admin)).send({ ...input, rouletteTargetRtp: 150 }).expect(400);
@@ -720,7 +720,7 @@ describe('Boutique (e2e)', () => {
       const keep = await api().put('/api/v1/admin/shop/settings').set(auth(admin)).send({ ...input, paytables: { keno: input.paytables.keno, luckysix: input.paytables.luckysix, luckyx: input.paytables.luckyx } }).expect(200);
       expect(keep.body.settings.paytables.roulette).toMatchObject({ targetRtp: 80 });
       // Le ticket vendu avant le changement garde sa cote.
-      await ticket(before.body.id).expect(200).expect((r) => expect(r.body.lines[0].odds).toBe(3.8));
+      await ticket(before.body.id).expect(200).expect((r) => expect(r.body.lines[0].odds).toBe(36));
     });
   });
 });

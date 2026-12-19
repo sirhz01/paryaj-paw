@@ -43,27 +43,27 @@ td,th{vertical-align:top}
 <h2>4. Calcul du gain</h2>
 <pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">trouvés = nombre de numéros du joueur présents dans les 20 boules tirées
 gain (centimes) = arrondi( mise × table[ numéros choisis ][ trouvés ] )   (0 si la case de la table est absente)</pre>
-<p>Exemple : le joueur choisit 3 numéros, mise 100 HTG. S'il trouve les 3 → gain 720 HTG ; sinon → 0.</p>
+<p>Exemple : le joueur choisit 3 numéros, mise 100 HTG. S'il en trouve 2 → gain 145 HTG ; s'il en trouve 3 → 1 790 HTG ; moins de 2 → 0.</p>
 <h2>5. Tableau des gains en vigueur</h2>
 <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:10pt">
 <tr><th style="background:#14285f;color:#fff;text-align:left" width="16%">Numéros choisis</th><th style="background:#14285f;color:#fff;text-align:left" width="64%">Gain = mise ×</th><th style="background:#14285f;color:#fff;text-align:left" width="20%">RTP de la ligne</th></tr>
-<tr><td>1</td><td>1 trouvé → 1,1 ×</td><td>27,5 %</td></tr>
-<tr><td>2</td><td>2 trouvés → 1,6 ×</td><td>9,62 %</td></tr>
-<tr><td>3</td><td>3 trouvés → 7,2 ×</td><td>9,99 %</td></tr>
-<tr><td>4</td><td>3 trouvés → 1,6 ×<br>4 trouvés → 9,9 ×</td><td>9,95 %</td></tr>
-<tr><td>5</td><td>4 trouvés → 4 ×<br>5 trouvés → 80 ×</td><td>10 %</td></tr>
-<tr><td>6</td><td>4 trouvés → 1,5 ×<br>5 trouvés → 10 ×<br>6 trouvés → 200 ×</td><td>9,96 %</td></tr>
-<tr><td>7</td><td>5 trouvés → 1,5 ×<br>6 trouvés → 65 ×<br>7 trouvés → 1 600 ×</td><td>9,96 %</td></tr>
-<tr><td>8</td><td>5 trouvés → 1,8 ×<br>6 trouvés → 14 ×<br>7 trouvés → 170 ×<br>8 trouvés → 1 500 ×</td><td>9,99 %</td></tr>
-<tr><td>9</td><td>5 trouvés → 1,5 ×<br>6 trouvés → 3,9 ×<br>7 trouvés → 30 ×<br>8 trouvés → 300 ×<br>9 trouvés → 1 200 ×</td><td>9,96 %</td></tr>
-<tr><td>10</td><td>6 trouvés → 1,6 ×<br>7 trouvés → 25 ×<br>8 trouvés → 250 ×<br>9 trouvés → 1 200 ×<br>10 trouvés → 2 200 ×</td><td>10,01 %</td></tr></table>
-<p>Tout résultat payé rend plus que la mise. Les autres résultats ne paient rien.</p>
+<tr><td>1</td><td>1 trouvé → 1,8 ×</td><td>45 %</td></tr>
+<tr><td>2</td><td>1 trouvé → 0,483 ×<br>2 trouvés → 4,44 ×</td><td>45,04 %</td></tr>
+<tr><td>3</td><td>2 trouvés → 1,45 ×<br>3 trouvés → 17,9 ×</td><td>44,96 %</td></tr>
+<tr><td>4</td><td>2 trouvés → 0,675 ×<br>3 trouvés → 3,3 ×<br>4 trouvés → 53,4 ×</td><td>44,98 %</td></tr>
+<tr><td>5</td><td>2 trouvés → 0,292 ×<br>3 trouvés → 1,6 ×<br>4 trouvés → 8,22 ×<br>5 trouvés → 213 ×</td><td>45 %</td></tr>
+<tr><td>6</td><td>3 trouvés → 0,978 ×<br>4 trouvés → 3,84 ×<br>5 trouvés → 38,4 ×<br>6 trouvés → 732 ×</td><td>44,98 %</td></tr>
+<tr><td>7</td><td>3 trouvés → 0,531 ×<br>4 trouvés → 2,19 ×<br>5 trouvés → 11,2 ×<br>6 trouvés → 109 ×<br>7 trouvés → 2 740 ×</td><td>45,06 %</td></tr>
+<tr><td>8</td><td>3 trouvés → 0,247 ×<br>4 trouvés → 1,08 ×<br>5 trouvés → 5,4 ×<br>6 trouvés → 43,2 ×<br>7 trouvés → 540 ×<br>8 trouvés → 4 920 ×</td><td>45,02 %</td></tr>
+<tr><td>9</td><td>3 trouvés → 0,247 ×<br>4 trouvés → 0,774 ×<br>5 trouvés → 2,62 ×<br>6 trouvés → 16 ×<br>7 trouvés → 131 ×<br>8 trouvés → 1 310 ×<br>9 trouvés → 4 860 ×</td><td>44,98 %</td></tr>
+<tr><td>10</td><td>0 trouvé → 0,537 ×<br>4 trouvés → 0,537 ×<br>5 trouvés → 1,6 ×<br>6 trouvés → 7,74 ×<br>7 trouvés → 53,4 ×<br>8 trouvés → 534 ×<br>9 trouvés → 2 620 ×<br>10 trouvés → 4 830 ×</td><td>44,98 %</td></tr></table>
+<p>Un coefficient inférieur à 1 rend une partie de la mise seulement. Avec 10 numéros, ne rien trouver (0 trouvé) est aussi payé.</p>
 <h2>6. RTP (retour au joueur)</h2>
 <p>La probabilité de trouver exactement h numéros sur n choisis suit la loi hypergéométrique (20 boules tirées parmi 80) :</p>
 <pre style="font-family:Consolas,monospace;font-size:9pt;background:#f3f5fb;border:1px solid #c9d1e6;padding:6px">P(h) = C(20, h) × C(60, n − h) / C(80, n)
 RTP de la ligne n = Σ  table[n][h] × P(h)</pre>
-<p>Exemple (1 numéro) : P(trouvé) = 20/80 = 25 %. Avec une cote de 1,1, RTP = 25 % × 1,1 = 27,5 %.</p>
-<p><b>RTP actuel : environ 10 % sur chaque ligne</b>, 27,5 % avec 1 numéro (choix de l'exploitant, depuis le 19 décembre 2026) : la boutique garde environ 90 % en moyenne.</p>
+<p>Exemple (1 numéro) : P(trouvé) = 20/80 = 25 %. Avec une cote de 1,8, RTP = 25 % × 1,8 = 45 %.</p>
+<p><b>RTP actuel : environ 45 % sur chaque ligne</b> (choix de l'exploitant, depuis le 15 novembre 2026) : la boutique garde environ 55 % en moyenne.</p>
 <p>Dans l'administration, le bouton « Calculer les taux standard automatiquement » propose un tableau pour un RTP visé donné (répartition du retour sur les niveaux gagnants, avec arrondi vers le bas) ; il faut ensuite enregistrer.</p>
 <h2>7. Écran TV</h2>
 <ul><li><b>Mises</b> : écran promotionnel (numéros à choisir, tableau des gains).</li>

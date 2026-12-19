@@ -56,7 +56,7 @@
   };
 
   /* Cote totale (mise comprise), comme sur les tickets de la boutique. */
-  R.odds = (key) => { const k = key.split(':')[0], set = PP.ROULETTE_ODDS; return set && set[k] !== undefined ? set[k] : ({ n: 3.8, sp: 1.9, st: 1.27, co: 1.1, six: 1.1, col: 1.1, doz: 1.1, red: 1.1, black: 1.1, even: 1.1, odd: 1.1, low: 1.1, high: 1.1, basket: 1.1 })[k]; };
+  R.odds = (key) => { const k = key.split(':')[0], set = PP.ROULETTE_ODDS; return set && set[k] !== undefined ? set[k] : ({ n: 36, sp: 18, st: 12, co: 9, six: 6, col: 3, doz: 3, red: 2, black: 2, even: 2, odd: 2, low: 2, high: 2, basket: 7 })[k]; };
 
   R.label = function (key) {
     const [k, v] = key.split(':');

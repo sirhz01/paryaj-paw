@@ -1,0 +1,15 @@
+-- Retour aux cotes d'avant les migrations 037 et 038, sur ordre de l'exploitant (19 décembre 2026) : « tout le système avec la cote 36 ».
+-- Tables identiques à celles en service du 17 au 18 décembre 2026 (version de paramètres 21 en production) :
+--   - Roulette : cotes internationales, numéro plein 36, cheval 18, street 12, carré 9, six lignes 6, colonne et douzaine 3,
+--     chances simples 2, top line 7 ; RTP 94,74 % (top line 92,11 %).
+--   - Keno : RTP ≈ 45 % par ligne. Lucky Six : de 10 000 (boule 6) à 1 (boule 35), RTP 85,87 %. Lucky X : RTP ≈ 90 %.
+-- Les tirages ne changent pas. Les tickets déjà vendus sont réglés avec les cotes de leur vente. Nouvelle version des
+-- paramètres (table append-only) : on reprend la version courante et on remplace « paytables ».
+INSERT INTO shop_settings (point_of_sale, issuer, terminals, stakes_cents, min_stake_cents, max_stake_cents,
+                           max_ticket_cents, max_payout_cents, approval_threshold_cents, top_line_enabled, paytables, created_by,
+                           timings, max_number_stake_cents, max_round_payout_cents)
+SELECT point_of_sale, issuer, terminals, stakes_cents, min_stake_cents, max_stake_cents,
+       max_ticket_cents, max_payout_cents, approval_threshold_cents, top_line_enabled,
+       '{"keno":{"1":{"1":1.8},"2":{"1":0.483,"2":4.44},"3":{"2":1.45,"3":17.9},"4":{"2":0.675,"3":3.3,"4":53.4},"5":{"2":0.292,"3":1.6,"4":8.22,"5":213},"6":{"3":0.978,"4":3.84,"5":38.4,"6":732},"7":{"3":0.531,"4":2.19,"5":11.2,"6":109,"7":2740},"8":{"3":0.247,"4":1.08,"5":5.4,"6":43.2,"7":540,"8":4920},"9":{"3":0.247,"4":0.774,"5":2.62,"6":16,"7":131,"8":1310,"9":4860},"10":{"0":0.537,"4":0.537,"5":1.6,"6":7.74,"7":53.4,"8":534,"9":2620,"10":4830}},"luckysix":[10000,7500,5000,2500,1000,500,300,200,150,100,80,60,40,30,25,20,18,16,14,12,10,9,8,7,6,5,4,3,2,1],"luckyx":{"ladders":{"1":[9,8,7,6,5,4,3,2,1],"2":[100,40,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"3":[200,100,80,70,50,40,30,20,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"4":[1000,200,80,60,50,40,30,25,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"5":[5000,1000,500,400,300,200,100,90,70,50,45,40,35,30,20,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"6":[10000,5000,2500,1500,1000,700,500,250,200,100,90,80,70,60,50,40,30,25,15,14,13,10,9,8,7,6,5,4,3,2,1],"7":[20000,10000,5000,2500,2000,1000,700,500,400,300,200,100,90,80,70,60,50,45,40,35,25,20,15,12,10,8,6,4,3,2],"8":[30000,10000,5000,4000,3000,2000,1000,900,800,700,600,500,100,90,80,70,60,50,45,40,35,30,25,20,15,10,9,8,3],"9":[50000,20000,10000,5000,3000,2000,1000,900,800,700,600,400,300,250,200,150,100,90,80,70,60,50,40,30,20,10,9,4],"10":[100000,50000,40000,20000,10000,5000,3000,2500,1500,1000,600,500,400,300,250,200,150,100,90,80,70,60,50,40,30,20,10]}},"roulette":{"targetRtp":94.74,"odds":{"n":36,"sp":18,"st":12,"co":9,"six":6,"col":3,"doz":3,"red":2,"black":2,"even":2,"odd":2,"low":2,"high":2,"basket":7}}}'::jsonb,
+       created_by, timings, max_number_stake_cents, max_round_payout_cents
+FROM shop_settings ORDER BY version DESC LIMIT 1;
