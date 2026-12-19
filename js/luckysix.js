@@ -16,13 +16,14 @@ PP.ready.then(function () {
   const empty = '<span class="ball empty">0</span>';
 
   $('pre').innerHTML = empty.repeat(5);
-  $('grid').innerHTML = PP.LUCKY_LADDER.map((p) => `<div class="slot">${empty}<span class="pz">${PP.short(p)}</span></div>`).join('');
+  $('grid').innerHTML = PP.LUCKY_LADDER.map((p) => `<div class="slot">${empty}<span class="pz">${p ? PP.short(p) : '–'}</span></div>`).join('');
   /* Les 8 couleurs dans l'ordre : boule 1 rouge, 2 vert, 3 bleu, 4 violet, 5 marron, 6 jaune, 7 orange, 8 noir (puis 9 rouge…). */
   const COLOR_IDS = [0, 1, 2, 3, 4, 5, 6, 7];
   const chip = (c) => `<em class="cchip" style="--c:${PP.COLORS[c]};--t:${PP.ballText(c + 1)}" title="${PP.COLOR_NAMES[c]}">${c + 1}</em>`;
   $('legend').innerHTML = COLOR_IDS.map((c) => ballHTML(c + 1)).join('');
 
   $('topPay').textContent = String(PP.LUCKY_LADDER[0]).replace(/\B(?=(\d{3})+$)/g, '\u00a0');   // gain maximum en vigueur
+  $('lastPay').textContent = PP.LUCKY_LADDER.filter((p) => p > 0).length + 5;   // dernière boule qui paie encore
 
   const preEls = $('pre').children, slots = $('grid').children;
   let shown = 0, res = null, cur = '';

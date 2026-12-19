@@ -117,7 +117,7 @@ PP.ready.then(function () {
   /* Écran des résultats : toutes les boules, avec le rang de sortie de chacune (une seule fois par tour). */
   let resKey = '';
   /* Rang X → plus petit mode qui peut encore gagner à cette boule (« 1 BALLE », « 2 BALLES »… « 6+ BALLES »). */
-  const lowestMode = (x) => { for (let m = 1; m <= MODES; m++) if (m <= x && x <= PP.luckyxLast(m)) return m; return MODES; };
+  const lowestMode = (x) => { for (let m = 1; m < 6; m++) if (m <= x && x <= PP.luckyxLast(m)) return m; return 6; };
   function sequenceRows(drawn) {
     const rows = [];
     for (let from = 0; from < drawn.length; from += 18) {
@@ -126,7 +126,7 @@ PP.ready.then(function () {
         const m = lowestMode(from + i + 1), g = groups[groups.length - 1];
         if (g && g.m === m) g.n++; else groups.push({ m, n: 1 });
       });
-      rows.push('<div class="sq-row"><div class="sq-g">' + groups.map((g) => `<span style="grid-column:span ${g.n}">${g.m >= 6 && g.m === lowestMode(DRAWN) ? '6+ BALLES' : modeLabel(g.m)}</span>`).join('') + '</div>'
+      rows.push('<div class="sq-row"><div class="sq-g">' + groups.map((g) => `<span style="grid-column:span ${g.n}">${g.m === 6 ? '6+ BALLES' : modeLabel(g.m)}</span>`).join('') + '</div>'
         + '<div class="sq-o">' + part.map((_, i) => `<i>${ordinal(from + i + 1)}</i>`).join('') + '</div>'
         + '<div class="sq-b">' + part.map((n) => ballHTML(n)).join('') + '</div></div>');
     }

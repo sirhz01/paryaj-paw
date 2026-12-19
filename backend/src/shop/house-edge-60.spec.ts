@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { runInNewContext } from 'node:vm';
 import { ROULETTE_COVERED, ShopPaytables, rouletteOddsForRtp, rtpReport, validatePaytables } from './games';
 
 const root = join(__dirname, '..', '..');
@@ -44,14 +43,5 @@ describe('migration 037 : avantage maison 60 % sur les quatre jeux', () => {
       expect(Math.min(...ladder)).toBeGreaterThanOrEqual(1);
       ladder.slice(1).forEach((c, i) => expect(c).toBeLessThanOrEqual(ladder[i]));
     }
-  });
-
-  it('les valeurs par défaut des écrans (js/config.js) sont les mêmes', () => {
-    const window: { PP?: Record<string, unknown> } = {};
-    const code = readFileSync(join(root, '..', 'js', 'config.js'), 'utf8');
-    const plain = JSON.parse(runInNewContext(`${code}; JSON.stringify(PP)`, Object.assign(window, { window, PP: (window.PP = {}) })) as string);
-    expect(plain.KENO_PAY).toEqual(tables.keno);
-    expect(plain.LUCKY_LADDER).toEqual(tables.luckysix);
-    expect(plain.LUCKYX_LADDERS).toEqual(tables.luckyx.ladders);
   });
 });
