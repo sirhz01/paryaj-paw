@@ -80,15 +80,18 @@ export const ROULETTE_COVERED: Record<string, number> = {
 };
 const POCKETS = 38;
 
+/** Cote la plus basse : une mise gagnante rend toujours plus que la mise, même avec un RTP visé très bas. */
+export const MIN_ROULETTE_ODDS = 1.1;
+
 /**
- * Cotes (multiplicateur total de la mise) pour un RTP visé : cote = RTP × 38 / cases couvertes, arrondie au centième.
+ * Cotes (multiplicateur total de la mise) pour un RTP visé : cote = RTP × 38 / cases couvertes, arrondie au centième, 1,1 au moins.
  * Le tirage reste équiprobable (1/38 par case) ; seul ce que le jeu paie change, comme dans toute loterie réglementée.
  */
 export function rouletteOddsForRtp(targetRtpPercent: number): Record<string, number> {
   if (targetRtpPercent === INTERNATIONAL_ROULETTE_RTP) return { ...INTERNATIONAL_ROULETTE_ODDS };
   const odds: Record<string, number> = {};
   for (const [kind, covered] of Object.entries(ROULETTE_COVERED)) {
-    odds[kind] = Math.round(((targetRtpPercent / 100) * POCKETS / covered) * 100) / 100;
+    odds[kind] = Math.max(MIN_ROULETTE_ODDS, Math.round(((targetRtpPercent / 100) * POCKETS / covered) * 100) / 100);
   }
   return odds;
 }

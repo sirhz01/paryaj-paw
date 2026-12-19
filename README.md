@@ -36,7 +36,7 @@ Détails, réglages du serveur et première installation : [deploy/README.md](de
 - Le serveur décide de tout (tirage, gains, paiements) ; les écrans et la caisse ne font qu'afficher.
 - La **roulette** et le **Lucky Six** tournent en permanence. Le **Keno** et le **Lucky X** se mettent en pause quand aucun caissier n'est connecté.
 - Temps, limites et taux de gain se règlent dans l'administration. Un changement de temps s'applique à minuit, heure d'Haïti.
-- Taux de retour (RTP) au 17 décembre 2026 : roulette 94,74 % (cotes internationales : numéro plein 36, top line 7), Keno 45 %, Lucky Six 85,9 %, Lucky X 90 %. Les cotes en vigueur sont dans l'administration.
+- Taux de retour (RTP) depuis le 18 décembre 2026 : environ 40 % sur les quatre jeux (la maison garde 60 % en moyenne) ; roulette : numéro plein 15,2, chances simples 1,1 (52,11 %). Les cotes en vigueur sont dans l'administration.
 
 ## Caissiers
 

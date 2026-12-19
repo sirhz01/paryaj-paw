@@ -22,6 +22,8 @@ PP.ready.then(function () {
   const chip = (c) => `<em class="cchip" style="--c:${PP.COLORS[c]};--t:${PP.ballText(c + 1)}" title="${PP.COLOR_NAMES[c]}">${c + 1}</em>`;
   $('legend').innerHTML = COLOR_IDS.map((c) => ballHTML(c + 1)).join('');
 
+  $('topPay').textContent = String(PP.LUCKY_LADDER[0]).replace(/\B(?=(\d{3})+$)/g, '\u00a0');   // gain maximum en vigueur
+
   const preEls = $('pre').children, slots = $('grid').children;
   let shown = 0, res = null, cur = '';
 

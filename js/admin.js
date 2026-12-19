@@ -298,7 +298,7 @@ PP.ready.then(function () {
     for (let n = 1; n <= 10; n++) showKenoRtp(n);
     $('ls6Rates').innerHTML = p.luckysix.map((v, i) => rateBox('boule ' + (i + 6), 'l:' + i, v)).join('');
     if (p.luckyx.ladders) {
-      /* Barème par rang de la dernière boule choisie (écran de référence, RTP ≈ 90 %) : affiché ici, modifié par migration. */
+      /* Barème par rang de la dernière boule choisie (RTP ≈ 40 %) : affiché ici, modifié par migration. */
       const lad = p.luckyx.ladders, pay = (n, x) => (lad[n] && lad[n][x - n]) || 0;
       $('lxRates').innerHTML = '<p class="hint">Les N numéros choisis doivent tous sortir parmi les 36 boules ; le gain dépend du rang de la boule qui complète la sélection (ligne). Tableau en lecture seule.</p><div style="overflow:auto"><table class="tbl"><thead><tr><th>Rang</th>'
         + Array.from({ length: 10 }, (_, i) => '<th>' + (i + 1) + ' boule' + (i ? 's' : '') + '</th>').join('') + '</tr></thead><tbody>'
